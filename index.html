@@ -1,0 +1,2938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClassRecordCIES 2026 v1.3 - MVTS</title>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js">
+    </script>
+    <style>
+        /* ==================== RESET & BASE ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ==================== LOGIN SCREEN ==================== */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            width: 400px;
+            text-align: center;
+        }
+        .login-box h2 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .login-box .subtitle {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .login-box .version {
+            color: #9b59b6;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .login-box button {
+            width: 100%;
+            padding: 12px;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .login-box button:hover {
+            background: #1a252f;
+        }
+        .error-msg {
+            color: #e53e3e;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* ==================== MAIN APP ==================== */
+        .main-app {
+            display: none;
+        }
+
+        /* ==================== HEADER ==================== */
+        .header {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .logo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .logo-left,
+        .logo-right {
+            width: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #555;
+        }
+        .deped-header {
+            font-size: 11px;
+            text-align: center;
+            flex: 1;
+        }
+        .school-name {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-top: 10px;
+        }
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .logout-btn {
+            background: #e53e3e;
+            padding: 5px 15px;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+
+        /* ==================== CLASS SELECTOR ==================== */
+        .class-selector {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .class-selector .title {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .class-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+        .class-btn {
+            background: #e2e8f0;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 12px;
+            position: relative;
+        }
+        .class-btn.active {
+            background: #2c3e50;
+            color: white;
+        }
+        .class-btn .delete-class {
+            background: #e53e3e;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            cursor: pointer;
+            margin-left: 8px;
+            line-height: 18px;
+            text-align: center;
+        }
+        .class-btn .delete-class:hover {
+            background: #c53030;
+        }
+        .add-class-btn {
+            background: #48bb78;
+            color: white;
+        }
+        .adviser-mode-btn {
+            background: #9b59b6;
+            color: white;
+        }
+        .refresh-data-btn {
+            background: #4299e1;
+            color: white;
+        }
+
+        /* ==================== ADMIN PANEL (Collapsible) ==================== */
+        .admin-panel {
+            background: #f7fafc;
+            border-radius: 8px;
+            margin-top: 10px;
+            padding: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid #e2e8f0;
+        }
+        .admin-panel.collapsed .admin-content {
+            max-height: 0;
+            opacity: 0;
+            padding: 0 15px;
+        }
+        .admin-panel .admin-content {
+            max-height: 200px;
+            opacity: 1;
+            padding: 15px;
+            transition: all 0.3s ease;
+        }
+        .admin-toggle {
+            background: transparent;
+            border: none;
+            color: #718096;
+            cursor: pointer;
+            font-size: 12px;
+            padding: 8px 12px;
+            width: 100%;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .admin-toggle:hover {
+            background: #edf2f7;
+        }
+        .admin-toggle .arrow {
+            transition: transform 0.3s ease;
+            font-size: 12px;
+        }
+        .admin-toggle .arrow.open {
+            transform: rotate(180deg);
+        }
+        .admin-panel .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .admin-panel button {
+            padding: 4px 12px;
+            font-size: 11px;
+            border-radius: 4px;
+        }
+
+        /* ==================== TABS ==================== */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+            color: #2c3e50;
+        }
+        .tab-btn:hover {
+            background: #cbd5e0;
+        }
+        .tab-btn.active {
+            background: #2c3e50;
+            color: white;
+        }
+
+        /* ==================== TAB CONTENT ==================== */
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+            font-size: 13px;
+        }
+        input,
+        select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        button {
+            background: #2c3e50;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #1a252f;
+        }
+        button.success {
+            background: #48bb78;
+        }
+        button.success:hover {
+            background: #2f855a;
+        }
+        button.info {
+            background: #4299e1;
+        }
+        button.warning {
+            background: #ed8936;
+        }
+        button.danger {
+            background: #e53e3e;
+        }
+        button.danger:hover {
+            background: #c53030;
+        }
+        button.purple {
+            background: #9b59b6;
+        }
+        button.purple:hover {
+            background: #7d3c98;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+        th,
+        td {
+            border: 1px solid #cbd5e0;
+            padding: 6px 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #f7fafc;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .grade-input {
+            width: 65px;
+            padding: 4px;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+        }
+        .status-bar {
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 20px;
+            text-align: center;
+            color: #555;
+            font-size: 12px;
+        }
+
+        /* ==================== MODALS ==================== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            margin: 50px auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 1200px;
+            max-height: 80%;
+            overflow-y: auto;
+        }
+        .modal-content.small {
+            max-width: 500px;
+        }
+        .close {
+            float: right;
+            cursor: pointer;
+            font-size: 20px;
+            color: #666;
+        }
+        .close:hover {
+            color: #000;
+        }
+
+        /* ==================== FOOTER ==================== */
+        .footer {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 11px;
+            color: #666;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* ==================== PRINT ==================== */
+        @media print {
+            .tabs,
+            .actions,
+            .status-bar,
+            button,
+            .class-selector,
+            .user-info,
+            .footer,
+            .admin-panel {
+                display: none !important;
+            }
+            .tab-content {
+                display: block !important;
+            }
+        }
+
+        /* ==================== HELPERS ==================== */
+        .file-info {
+            background: #ebf8ff;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+        .template-info {
+            background: #fefcbf;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 12px;
+            border-left: 4px solid #ed8936;
+        }
+        .transmutation-badge {
+            background: #e6fffa;
+            padding: 8px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 11px;
+            text-align: center;
+        }
+        .descriptor-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        .descriptor-advancing {
+            background: #fefcbf;
+            color: #975a16;
+        }
+        .descriptor-benchmarking {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        .descriptor-connecting {
+            background: #bee3f8;
+            color: #2c5282;
+        }
+        .descriptor-developing {
+            background: #fed7d7;
+            color: #9b2c2c;
+        }
+        .descriptor-emerging {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .file-item:hover {
+            background: #f7fafc;
+        }
+        .file-item .remove-btn {
+            background: #e53e3e;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 2px 10px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .file-item .remove-btn:hover {
+            background: #c53030;
+        }
+
+        /* ==================== TOAST ==================== */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2c3e50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 2000;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .toast.success {
+            background: #48bb78;
+        }
+        .toast.error {
+            background: #e53e3e;
+        }
+        .toast.warning {
+            background: #ed8936;
+        }
+        .toast.info {
+            background: #4299e1;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            .tabs {
+                gap: 4px;
+            }
+            .tab-btn {
+                padding: 6px 12px;
+                font-size: 11px;
+            }
+            .actions {
+                gap: 5px;
+            }
+            .logo-left,
+            .logo-right {
+                width: 50px;
+                font-size: 8px;
+            }
+            .deped-header {
+                font-size: 9px;
+            }
+            .school-name {
+                font-size: 14px;
+            }
+            table {
+                font-size: 9px;
+            }
+            th,
+            td {
+                padding: 4px;
+            }
+            .grade-input {
+                width: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== TOAST ==================== -->
+    <div id="toast" class="toast"></div>
+
+    <!-- ==================== LOGIN ==================== -->
+    <div id="login-container" class="login-container">
+        <div class="login-box">
+            <h2>🔐 ClassRecordCIES</h2>
+            <div class="subtitle">SSHS E-Class Record System</div>
+            <div class="version">v1.3 — DO 015, s. 2026 Compliant</div>
+            <input type="text" id="username" placeholder="Username" value="">
+            <input type="password" id="password" placeholder="Password" value="">
+            <button onclick="login()">Login</button>
+            <div id="login-error" class="error-msg">Invalid username or password (use: teacher / 14344)</div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP ==================== -->
+    <div id="main-app" class="main-app">
+        <div class="container">
+
+            <!-- HEADER -->
+            <div class="header">
+                <div class="logo-header">
+                    <div class="logo-left">DepEd Seal</div>
+                    <div class="deped-header">
+                        Republic of the Philippines<br>Department of Education<br>Region IX, Zamboanga Peninsula<br>Division of Zamboanga del Sur<br>Molave East District
+                    </div>
+                    <div class="logo-right">MVTS<br>1954</div>
+                </div>
+                <div class="school-name">📚 MOLAVE VOCATIONAL TECHNICAL SCHOOL</div>
+                <div class="user-info">
+                    <span>👩‍🏫 Welcome, <span id="teacher-name">Teacher</span></span>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+
+            <!-- CLASS SELECTOR -->
+            <div class="class-selector">
+                <div class="title">📁 My Classes</div>
+                <div id="class-buttons" class="class-buttons"></div>
+                <div class="actions">
+                    <button onclick="showAddClassModal()" class="add-class-btn">+ Add New Class</button>
+                    <button onclick="enterAdviserMode()" class="adviser-mode-btn purple">👑 Adviser Mode - Master Sheet</button>
+                    <button onclick="showNumeracyModal()" class="info">📊 Numeracy Baseline</button>
+                    <button onclick="showLiteracyModal()" class="info">📖 Literacy Baseline</button>
+                </div>
+
+                <!-- Admin Panel (Collapsible) -->
+                <div class="admin-panel" id="admin-panel">
+                    <button class="admin-toggle" onclick="toggleAdminPanel()">
+                        <span>⚙️ Admin Controls</span>
+                        <span class="arrow" id="admin-arrow">▼</span>
+                    </button>
+                    <div class="admin-content">
+                        <div class="actions">
+                            <button onclick="viewActivityLog()" class="info">📋 View Log</button>
+                            <button onclick="exportActivityLog()" class="success">📥 Export Log</button>
+                            <button onclick="refreshAllData()" class="refresh-data-btn">🔄 Refresh Data</button>
+                            <button onclick="saveAllDataToFile()" class="success">💾 Save All Data</button>
+                            <button onclick="loadAllDataFromFile()" class="info">📂 Load All Data</button>
+                            <button onclick="clearAllData()" class="danger">🗑️ Clear All Data</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="file-info" id="file-info">📁 Data directory: <span id="folder-path">ClassRecordCIES 2026</span> | v1.3 - DO 015, s. 2026 Compliant</div>
+            </div>
+
+            <!-- TABS -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('class-info')">📋 Class Info</button>
+                <button class="tab-btn" onclick="switchTab('students')">👥 Students</button>
+                <button class="tab-btn" onclick="switchTab('grades')">✏️ Enter Grades</button>
+                <button class="tab-btn" onclick="switchTab('class-record')">📖 Class Record</button>
+                <button class="tab-btn" onclick="switchTab('grade-sheet')">📊 Grade Sheet</button>
+                <button class="tab-btn" onclick="switchTab('analytics')">📈 Analytics</button>
+            </div>
+
+            <!-- CLASS INFO TAB -->
+            <div id="class-info" class="tab-content active">
+                <h2>Class Information</h2>
+                <div class="transmutation-badge">
+                    <strong>📜 DO 015, s. 2026 - Adjusted Transmutation Table</strong><br>
+                    Initial Grade of 70.00 → Final Grade of 75 (Minimum Passing)
+                </div>
+                <div class="info-badge" style="background:#ebf8ff;padding:12px;border-radius:8px;margin-bottom:15px;">
+                    <strong>📐 Grading Formula (DO 015, s. 2026):</strong><br>
+                    Step 1: Raw Score → Percentage Score → Weighted Score → Initial Grade<br>
+                    Step 2: Apply Adjusted Transmutation Table → Subject Grade<br>
+                    Step 3: Term Weighted Average = Σ (Subject Grade × Units) ÷ Σ Units<br>
+                    Step 4: Final Grade = Average of 3 Terms (rounded to nearest whole number)
+                </div>
+                <div style="background:#e6fffa;padding:12px;border-radius:8px;margin-bottom:15px;">
+                    <strong>📊 Subject Classification & Unit Weights (per term):</strong>
+                    <table style="width:100%; margin-top:10px; font-size:12px;">
+                        <thead><tr><th>Classification</th><th>Units/Term</th></tr></thead>
+                        <tbody>
+                            <tr><td>Core Subject</td><td>2</td></tr>
+                            <tr><td>Academic Electives</td><td>3</td></tr>
+                            <tr><td>Arts Elective</td><td>6</td></tr>
+                            <tr><td>TechPro Elective (Grade 11)</td><td>4</td></tr>
+                            <tr><td>TechPro Elective (Grade 12)</td><td>12</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <form id="classInfoForm">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;">
+                        <div class="form-group"><label>Section:</label><input type="text" id="section" placeholder="Section Name"></div>
+                        <div class="form-group"><label>Subject:</label><input type="text" id="subject" placeholder="Subject"></div>
+                        <div class="form-group"><label>Subject Classification:</label>
+                            <select id="subject_classification">
+                                <option value="Core">Core Subject (2 units/term)</option>
+                                <option value="Academic">Academic Elective (3 units/term)</option>
+                                <option value="Arts">Arts Elective (6 units/term)</option>
+                                <option value="TechPro11">TechPro Elective Grade 11 (4 units/term)</option>
+                                <option value="TechPro12">TechPro Elective Grade 12 (12 units/term)</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Track:</label><select id="track"><option value="Academic">Academic</option><option value="TechPro">TechPro</option></select></div>
+                        <div class="form-group"><label>Term:</label><select id="term"><option value="1st Term">1st Term</option><option value="2nd Term">2nd Term</option><option value="3rd Term">3rd Term</option></select></div>
+                        <div class="form-group"><label>WW Weight (%):</label><input type="number" id="ww_weight" value="20"></div>
+                        <div class="form-group"><label>PT Weight (%):</label><input type="number" id="pt_weight" value="50"></div>
+                        <div class="form-group"><label>TA Weight (%):</label><input type="number" id="ta_weight" value="30"></div>
+                        <div class="form-group"><label>WW Highest Score:</label><input type="number" id="ww_hps" value="100"></div>
+                        <div class="form-group"><label>PT Highest Score:</label><input type="number" id="pt_hps" value="100"></div>
+                        <div class="form-group"><label>TA Highest Score:</label><input type="number" id="ta_hps" value="100"></div>
+                    </div>
+                    <div class="actions"><button type="button" onclick="saveClassInfo()">💾 Save Class Info</button></div>
+                </form>
+            </div>
+
+            <!-- STUDENTS TAB -->
+            <div id="students" class="tab-content">
+                <h2>Student List</h2>
+                <div class="actions">
+                    <button onclick="showStudentModal()">+ Add Student</button>
+                    <button onclick="exportStudents()">📥 Export CSV</button>
+                    <button onclick="importStudents()">📤 Import CSV</button>
+                    <button onclick="generateSampleStudents()">📝 Sample Students</button>
+                    <button onclick="clearAllStudents()" class="danger">🗑️ Clear All</button>
+                </div>
+                <div class="table-wrapper">
+                    <table id="students-table">
+                        <thead><tr><th>No.</th><th>Gender</th><th>Student Name</th><th>Action</th></tr></thead>
+                        <tbody id="students-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- GRADES TAB -->
+            <div id="grades" class="tab-content">
+                <h2>Enter Raw Scores by Term</h2>
+                <div class="actions">
+                    <label>Select Term:</label>
+                    <select id="term-select" onchange="loadGrades()"><option value="1">Term 1</option><option value="2">Term 2</option><option value="3">Term 3</option></select>
+                    <button onclick="saveGrades()">💾 Save Raw Scores</button>
+                    <button onclick="copyPreviousTerm()">📋 Copy Previous</button>
+                    <button onclick="exportGradesData()">📥 Export CSV</button>
+                    <button onclick="clearTermGrades()" class="danger">🗑️ Clear Term</button>
+                </div>
+                <div class="table-wrapper">
+                    <table id="grades-table">
+                        <thead id="grades-header"></thead>
+                        <tbody id="grades-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- CLASS RECORD TAB -->
+            <div id="class-record" class="tab-content">
+                <h2>Class Record</h2>
+                <div class="template-info">
+                    <strong>📌 WORKFLOW:</strong> Download Template → Fill raw scores in Excel → Upload back → System auto-computes grades
+                </div>
+                <div class="actions">
+                    <button onclick="downloadClassRecordTemplate()" class="info">📥 Download Template</button>
+                    <button onclick="uploadClassRecordFromExcel()" class="success">📤 Upload & Import</button>
+                    <button onclick="exportClassRecordToExcel()" class="warning">📥 Export to Excel</button>
+                    <button onclick="refreshClassRecord()">🔄 Refresh</button>
+                    <button onclick="printClassRecord()">🖨️ Print</button>
+                </div>
+                <div class="table-wrapper"><table id="classrecord-table"><thead id="classrecord-header"></thead><tbody id="classrecord-tbody"></tbody></table></div>
+            </div>
+
+            <!-- GRADE SHEET TAB -->
+            <div id="grade-sheet" class="tab-content">
+                <h2>Grade Sheet (with Unit System)</h2>
+                <div class="actions">
+                    <button onclick="exportGradeSheetToExcel()" class="success">📥 Export Excel</button>
+                    <button onclick="refreshGradeSheet()">🔄 Refresh</button>
+                    <button onclick="printGradeSheet()">🖨️ Print</button>
+                </div>
+                <div class="table-wrapper">
+                    <table id="gradesheet-table">
+                        <thead id="gradesheet-header"></thead>
+                        <tbody id="gradesheet-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ANALYTICS TAB -->
+            <div id="analytics" class="tab-content">
+                <h2>📈 Analytics Dashboard</h2>
+
+                <!-- Quick Summary -->
+                <div id="analytics-summary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px;"></div>
+
+                <!-- Dropdown Controls -->
+                <div class="actions">
+                    <label>Report Type:</label>
+                    <select id="analytics-report-type" onchange="updateAnalyticsVariable()">
+                        <option value="grade-distribution">Grade Distribution</option>
+                        <option value="term-trend">Term Performance Trend</option>
+                        <option value="proficiency-levels">Proficiency Levels</option>
+                        <option value="class-summary">Class Performance Summary</option>
+                        <option value="individual-student">Individual Student Progress</option>
+                        <option value="content-domains">Content Domain Analysis</option>
+                        <option value="cognitive-domains">Cognitive Domain Analysis</option>
+                    </select>
+
+                    <label>Variable:</label>
+                    <select id="analytics-variable">
+                        <option value="term1">Term 1</option>
+                        <option value="term2">Term 2</option>
+                        <option value="term3">Term 3</option>
+                        <option value="all">All Terms</option>
+                    </select>
+
+                    <label>Subject:</label>
+                    <select id="analytics-subject">
+                        <option value="all">All Subjects</option>
+                    </select>
+
+                    <button onclick="generateAnalyticsReport()" class="info">📊 Generate Report</button>
+                    <button onclick="exportAnalyticsReport()" class="success">📥 Export CSV</button>
+                </div>
+
+                <!-- Report Output -->
+                <div id="analytics-output" class="table-wrapper" style="max-height:500px;overflow-y:auto;"></div>
+            </div>
+
+            <!-- STATUS BAR -->
+            <div class="status-bar" id="status">✅ Ready | ClassRecordCIES v1.3 | DO 015, s. 2026 Compliant</div>
+
+            <!-- FOOTER -->
+            <div class="footer">
+                <strong>Class Records & Grade Management | CSV Import Export System 2026 v1.3</strong><br>
+                Developed with best buddy <strong>D6 (DeepSeek)</strong> and <strong>Sir Neljohn</strong><br>
+                © 2026 MVTS - MOLAVE VOCATIONAL TECHNICAL SCHOOL | DO 015, s. 2026 Compliant
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Add Class Modal -->
+    <div id="add-class-modal" class="modal">
+        <div class="modal-content small">
+            <span class="close" onclick="closeAddClassModal()">&times;</span>
+            <h3>Add New Class</h3>
+            <div class="form-group"><label>Section:</label><input type="text" id="new_section" placeholder="e.g., Grade 11 - A"></div>
+            <div class="form-group"><label>Subject:</label><input type="text" id="new_subject" placeholder="e.g., English"></div>
+            <div class="form-group"><label>Classification:</label>
+                <select id="new_classification">
+                    <option value="Core">Core Subject (2 units/term)</option>
+                    <option value="Academic">Academic Elective (3 units/term)</option>
+                    <option value="Arts">Arts Elective (6 units/term)</option>
+                    <option value="TechPro11">TechPro Grade 11 (4 units/term)</option>
+                    <option value="TechPro12">TechPro Grade 12 (12 units/term)</option>
+                </select>
+            </div>
+            <div class="form-group"><label>Teacher:</label><input type="text" id="new_teacher" placeholder="Full name"></div>
+            <button onclick="addNewClass()">Create Class</button>
+        </div>
+    </div>
+
+    <!-- Add Student Modal -->
+    <div id="student-modal" class="modal">
+        <div class="modal-content small">
+            <span class="close" onclick="closeStudentModal()">&times;</span>
+            <h3>Add Student</h3>
+            <div class="form-group"><label>Last Name:</label><input type="text" id="modal_lastname"></div>
+            <div class="form-group"><label>First Name:</label><input type="text" id="modal_firstname"></div>
+            <div class="form-group"><label>Gender:</label><select id="modal_gender"><option value="MALE">MALE</option><option value="FEMALE">FEMALE</option></select></div>
+            <button onclick="addStudent()">Add Student</button>
+        </div>
+    </div>
+
+    <!-- Numeracy Baseline Modal -->
+    <div id="numeracy-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeNumeracyModal()">&times;</span>
+            <h2>📊 Numeracy Baseline Report</h2>
+            <div class="actions">
+                <button onclick="downloadNumeracyTemplate()" class="info">📥 Download Template</button>
+                <button onclick="uploadNumeracyData()" class="success">📤 Upload Data</button>
+                <button onclick="generateNumeracyReport()" class="purple">📊 Generate Report</button>
+                <button onclick="exportNumeracyReport()" class="success">📥 Export CSV</button>
+            </div>
+            <div id="numeracy-output" class="table-wrapper" style="max-height:400px;overflow-y:auto;"></div>
+        </div>
+    </div>
+
+    <!-- Literacy Baseline Modal -->
+    <div id="literacy-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeLiteracyModal()">&times;</span>
+            <h2>📖 Literacy Baseline Report</h2>
+            <div class="actions">
+                <button onclick="downloadLiteracyTemplate()" class="info">📥 Download Template</button>
+                <button onclick="uploadLiteracyData()" class="success">📤 Upload Data</button>
+                <button onclick="generateLiteracyReport()" class="purple">📊 Generate Report</button>
+                <button onclick="exportLiteracyReport()" class="success">📥 Export CSV</button>
+            </div>
+            <div id="literacy-output" class="table-wrapper" style="max-height:400px;overflow-y:auto;"></div>
+        </div>
+    </div>
+
+    <!-- Activity Log Modal -->
+    <div id="log-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeLogModal()">&times;</span>
+            <h2>📋 User Activity Log</h2>
+            <div id="log-modal-content"></div>
+        </div>
+    </div>
+
+    <!-- Adviser Mode Modal -->
+    <div id="adviser-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAdviserModal()">&times;</span>
+            <h2>👑 Adviser Mode - Master Sheet</h2>
+            <div class="info-badge" style="background:#e6fffa;padding:12px;border-radius:8px;margin:15px 0;">
+                <strong>Instructions:</strong> Upload analytics.csv files from subject teachers.<br>
+                Files with number prefixes (e.g., 1_English.csv, 2_Math.csv) will be ordered numerically.
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;">
+                <div class="form-group"><label>Section:</label><input type="text" id="master_section" placeholder="e.g., Grade 11 - A"></div>
+                <div class="form-group"><label>Adviser:</label><input type="text" id="adviser_name" placeholder="Class Adviser"></div>
+                <div class="form-group"><label>School Year:</label><input type="text" id="master_sy" value="SY 2026-2027"></div>
+            </div>
+            <div class="actions">
+                <button onclick="uploadAnalyticsFiles()" class="success">📤 Upload Analytics CSVs</button>
+                <button onclick="generateMasterSheet()" class="info">📊 Generate Master Sheet</button>
+                <button onclick="exportMasterSheet()" class="success">📥 Export Excel</button>
+                <button onclick="printMasterSheet()" class="info">🖨️ Print</button>
+            </div>
+            <div id="uploaded-files-list" style="margin:15px 0;max-height:150px;overflow-y:auto;border:1px solid #e2e8f0;padding:10px;"></div>
+            <div class="table-wrapper" style="max-height:400px;">
+                <table id="master-sheet-table">
+                    <thead id="master-header"></thead>
+                    <tbody id="master-tbody"></tbody>
+                </table>
+            </div>
+            <div style="margin-top:30px;">
+                <table style="width:100%;border:none;">
+                    <tr>
+                        <td style="text-align:center;border:none;width:33%;">_________________________<br><strong>Subject Teacher</strong><br>Submitted by:<br>Date: _____________</td>
+                        <td style="text-align:center;border:none;width:33%;">_________________________<br><strong>Deapartment Head</strong><br>SHS Department<br>Reviewed by:<br>Date: _____________</td>
+                        <td style="text-align:center;border:none;width:33%;">_________________________<br><strong>LUTHER D. CASTELO, EdD</strong><br>SHS DepartmentV<br>Approved by:<br>Date: _____________</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // ========================================================================
+        //  CLASS RECORD CIES v1.3 - Main Application Script
+        //  Updated: DO 015, s. 2026 Compliant
+        //  New: Analytics Dashboard, Grade Performance Descriptors,
+        //       Numeracy/Literacy Baseline Reports, Collapsible Admin Panel
+        // ========================================================================
+
+        // ==================== TOAST ====================
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + type + ' show';
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        }
+
+        // ==================== UNIT WEIGHTS ====================
+        const UNIT_WEIGHTS = { 'Core': 2, 'Academic': 3, 'Arts': 6, 'TechPro11': 4, 'TechPro12': 12 };
+
+        function getUnits(classification) {
+            return UNIT_WEIGHTS[classification] || 2;
+        }
+
+        // ==================== DO 015 TRANSMUTATION ====================
+        const transmutationTable = {
+            ranges: [
+                { min: 99.50, max: 100.00, final: 100 }, { min: 98.32, max: 99.49, final: 99 },
+                { min: 97.14, max: 98.31, final: 98 }, { min: 95.96, max: 97.13, final: 97 },
+                { min: 94.78, max: 95.95, final: 96 }, { min: 93.60, max: 94.77, final: 95 },
+                { min: 92.42, max: 93.59, final: 94 }, { min: 91.24, max: 92.41, final: 93 },
+                { min: 90.06, max: 91.23, final: 92 }, { min: 88.88, max: 90.05, final: 91 },
+                { min: 87.70, max: 88.87, final: 90 }, { min: 86.52, max: 87.69, final: 89 },
+                { min: 85.34, max: 86.51, final: 88 }, { min: 84.16, max: 85.33, final: 87 },
+                { min: 82.98, max: 84.15, final: 86 }, { min: 81.80, max: 82.97, final: 85 },
+                { min: 80.62, max: 81.79, final: 84 }, { min: 79.44, max: 80.61, final: 83 },
+                { min: 78.26, max: 79.43, final: 82 }, { min: 77.08, max: 78.25, final: 81 },
+                { min: 75.90, max: 77.07, final: 80 }, { min: 74.72, max: 75.89, final: 79 },
+                { min: 73.54, max: 74.71, final: 78 }, { min: 72.36, max: 73.53, final: 77 },
+                { min: 71.18, max: 72.35, final: 76 }, { min: 70.00, max: 71.17, final: 75 },
+                { min: 65.34, max: 69.99, final: 74 }, { min: 60.67, max: 65.33, final: 73 },
+                { min: 56.01, max: 60.66, final: 72 }, { min: 51.34, max: 56.00, final: 71 },
+                { min: 46.67, max: 51.33, final: 70 }, { min: 42.01, max: 46.66, final: 69 },
+                { min: 37.34, max: 42.00, final: 68 }, { min: 32.68, max: 37.33, final: 67 },
+                { min: 28.01, max: 32.67, final: 66 }, { min: 23.35, max: 28.00, final: 65 },
+                { min: 18.68, max: 23.34, final: 64 }, { min: 14.01, max: 18.67, final: 63 },
+                { min: 9.35, max: 14.00, final: 62 }, { min: 4.68, max: 9.34, final: 61 },
+                { min: 0.00, max: 4.67, final: 60 }
+            ]
+        };
+
+        function transmuteGrade(initial) {
+            if (initial === null || isNaN(initial)) return null;
+            const r = transmutationTable.ranges.find(r => initial >= r.min && initial <= r.max);
+            return r ? r.final : 75;
+        }
+
+        // ==================== GRADE PERFORMANCE DESCRIPTORS ====================
+        function getGradeDescriptor(grade) {
+            if (grade === null || grade === undefined || grade === '') return '';
+            const g = parseFloat(grade);
+            if (g >= 90 && g <= 100) return { text: 'Advancing (Namumukod-tangi)', css: 'descriptor-advancing' };
+            if (g >= 80 && g <= 89) return { text: 'Benchmarking (Napamamalas)', css: 'descriptor-benchmarking' };
+            if (g >= 75 && g <= 79) return { text: 'Connecting (Natutungo)', css: 'descriptor-connecting' };
+            if (g >= 65 && g <= 74) return { text: 'Developing (Napaunlad)', css: 'descriptor-developing' };
+            if (g >= 0 && g <= 64) return { text: 'Emerging (Nagsisimula)', css: 'descriptor-emerging' };
+            return '';
+        }
+
+        function renderDescriptor(grade) {
+            const d = getGradeDescriptor(grade);
+            if (!d) return '';
+            return `<span class="descriptor-badge ${d.css}">${d.text}</span>`;
+        }
+
+        // ==================== ACTIVITY LOGGING ====================
+        let activityLog = [];
+        let sessionStartTime = null;
+
+        function initLogging() {
+            sessionStartTime = new Date().toISOString();
+            addLogEntry('System', 'Session Started', 'ClassRecordCIES v1.3 launched');
+            const saved = localStorage.getItem('classRecord2026_activity_logs');
+            if (saved) { try { activityLog = JSON.parse(saved); } catch (e) {} }
+        }
+
+        function addLogEntry(user, action, details) {
+            const timestamp = new Date().toISOString();
+            const entry = { timestamp, date: new Date().toLocaleString(), user: user || 'teacher', action, details,
+                sessionId: sessionStartTime };
+            activityLog.unshift(entry);
+            if (activityLog.length > 1000) activityLog = activityLog.slice(0, 1000);
+            localStorage.setItem('classRecord2026_activity_logs', JSON.stringify(activityLog));
+        }
+
+        function exportActivityLog() {
+            if (activityLog.length === 0) { alert('No logs to export.'); return; }
+            let text = '='.repeat(80) + '\nCLASS RECORD CIES - ACTIVITY LOG\n';
+            text += `Generated: ${new Date().toLocaleString()}\nTotal: ${activityLog.length}\nVersion: v1.3\n`;
+            text += '='.repeat(80) + '\n\nDate/Time | User | Action | Details\n' + '-'.repeat(80) + '\n';
+            activityLog.forEach(e => { text += `${e.date} | ${e.user} | ${e.action} | ${e.details}\n`; });
+            text += '\n' + '='.repeat(80) + '\nEnd of Log\n';
+            downloadFile(text, `activity_log_${new Date().toISOString().split('T')[0]}.txt`, 'text/plain');
+            showToast('Log exported', 'success');
+        }
+
+        function viewActivityLog() {
+            if (activityLog.length === 0) { alert('No logs yet.'); return; }
+            let html =
+                `<p><strong>Total:</strong> ${activityLog.length} | <strong>Session:</strong> ${new Date(sessionStartTime).toLocaleString()}</p>`;
+            html +=
+                '<div class="table-wrapper" style="max-height:400px;"><table><thead><tr><th>Date/Time</th><th>User</th><th>Action</th><th>Details</th></tr></thead><tbody>';
+            activityLog.slice(0, 100).forEach(e => {
+                html +=
+                    `<tr><td>${e.date}</td><td>${e.user}</td><td>${e.action}</td><td>${e.details}</td></tr>`;
+            });
+            html += '</tbody></table></div><div class="actions" style="margin-top:15px;">';
+            html +=
+                `<button onclick="exportActivityLog()">📥 Export Full Log</button><button onclick="clearActivityLog()" class="danger">🗑️ Clear Log</button><button onclick="closeLogModal()">Close</button></div>`;
+            document.getElementById('log-modal-content').innerHTML = html;
+            document.getElementById('log-modal').style.display = 'block';
+        }
+
+        function clearActivityLog() {
+            if (confirm('Clear all logs?')) {
+                activityLog = [];
+                localStorage.setItem('classRecord2026_activity_logs', JSON.stringify(activityLog));
+                addLogEntry('System', 'Log Cleared', 'All logs cleared');
+                alert('Log cleared.');
+                if (document.getElementById('log-modal').style.display === 'block') viewActivityLog();
+            }
+        }
+
+        function closeLogModal() { document.getElementById('log-modal').style.display = 'none'; }
+
+        // ==================== FOLDER MANAGEMENT ====================
+        async function checkAndSetupFolder() {
+            const saved = localStorage.getItem('classRecord2026_folder');
+            if (saved) { const f = JSON.parse(saved);
+                document.getElementById('folder-path').textContent = f.name; return true; }
+            if (confirm('📁 Create "ClassRecordCIES 2026" folder for data storage?')) {
+                try {
+                    if ('showDirectoryPicker' in window) {
+                        const handle = await window.showDirectoryPicker();
+                        if (handle.name !== 'ClassRecordCIES 2026') { alert('Please select or create "ClassRecordCIES 2026"');
+                            return false; }
+                        localStorage.setItem('classRecord2026_folder', JSON.stringify({ name: handle.name }));
+                        document.getElementById('folder-path').textContent = handle.name;
+                        return true;
+                    }
+                } catch (e) {}
+            }
+            localStorage.setItem('classRecord2026_folder', JSON.stringify({ name: 'Downloads', fallback: true }));
+            document.getElementById('folder-path').textContent = 'Downloads (fallback)';
+            return true;
+        }
+
+        function downloadFile(content, fileName, mimeType = 'application/octet-stream') {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`Downloaded: ${fileName}`, 'success');
+        }
+
+        // ==================== DATA STRUCTURE ====================
+        let teacherClasses = {};
+        let currentClassId = null;
+        let currentUser = null;
+        let uploadedAnalytics = [];
+        let numeracyData = [];
+        let literacyData = [];
+
+        function getTeacherFileName(section, subject, teacher, classification, fileType, ext) {
+            const d = new Date().toISOString().split('T')[0];
+            const s = (s => s.replace(/[^a-zA-Z0-9]/g, '_'));
+            return `recordtype_teacher_${s(teacher)}_${s(subject)}_${s(section)}_${fileType}_${d}.${ext}`;
+        }
+
+        function getMasterFileName(section, adviser, fileType, ext) {
+            const d = new Date().toISOString().split('T')[0];
+            const s = (s => s.replace(/[^a-zA-Z0-9]/g, '_'));
+            return `recordtype_adviser_${s(adviser)}_${s(section)}_${fileType}_${d}.${ext}`;
+        }
+
+        function loadAllData() {
+            const saved = localStorage.getItem('classRecord2026_data_v13');
+            if (saved) { try { teacherClasses = JSON.parse(saved); } catch (e) {} }
+            if (Object.keys(teacherClasses).length === 0) {
+                const id = 'class_' + Date.now();
+                teacherClasses[id] = {
+                    id,
+                    classInfo: {
+                        section: "Grade 11 - A",
+                        subject: "English",
+                        classification: "Core",
+                        track: "Academic",
+                        term: "1st Term",
+                        ww_weight: 20,
+                        pt_weight: 50,
+                        ta_weight: 30,
+                        ww_hps: 100,
+                        pt_hps: 100,
+                        ta_hps: 100,
+                        teacher: "Sample Teacher"
+                    },
+                    students: [],
+                    grades: {}
+                };
+            }
+            renderClassButtons();
+            if (Object.keys(teacherClasses).length > 0 && !currentClassId) {
+                currentClassId = Object.keys(teacherClasses)[0];
+                loadCurrentClass();
+            }
+            updateFileInfo();
+        }
+
+        function saveAllData() {
+            localStorage.setItem('classRecord2026_data_v13', JSON.stringify(teacherClasses));
+            updateStatus('Data saved');
+            updateFileInfo();
+        }
+
+        function updateFileInfo() {
+            const n = Object.keys(teacherClasses).length;
+            const f = localStorage.getItem('classRecord2026_folder') ? JSON.parse(localStorage.getItem('classRecord2026_folder'))
+                .name : 'ClassRecordCIES 2026';
+            document.getElementById('file-info').innerHTML =
+                `📁 Data: <span id="folder-path">${f}</span> | ${n} class(es) | v1.3 - DO 015, s. 2026`;
+        }
+
+        function saveAllDataToFile() {
+            const data = JSON.stringify(teacherClasses, null, 2);
+            const fn = `ClassRecordCIES_Backup_v13_${new Date().toISOString().split('T')[0]}.json`;
+            downloadFile(data, fn, 'application/json');
+            addLogEntry('teacher', 'Backup', `Saved to ${fn}`);
+            showToast('All data saved to file', 'success');
+        }
+
+        function loadAllDataFromFile() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const loaded = JSON.parse(ev.target.result);
+                        teacherClasses = loaded;
+                        saveAllData();
+                        renderClassButtons();
+                        if (Object.keys(teacherClasses).length > 0) {
+                            currentClassId = Object.keys(teacherClasses)[0];
+                            loadCurrentClass();
+                        }
+                        refreshGradeSheet();
+                        refreshClassRecord();
+                        addLogEntry('teacher', 'Restore', `Loaded from ${file.name}`);
+                        showToast(`Loaded ${file.name}`, 'success');
+                        alert(`Successfully loaded data from ${file.name}`);
+                    } catch (err) { alert('Error loading file: ' + err.message); }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ Delete ALL data? This cannot be undone.')) {
+                teacherClasses = {};
+                localStorage.removeItem('classRecord2026_data_v13');
+                localStorage.removeItem('classRecord2026_activity_logs');
+                const id = 'class_' + Date.now();
+                teacherClasses[id] = {
+                    id,
+                    classInfo: {
+                        section: "Grade 11 - A",
+                        subject: "English",
+                        classification: "Core",
+                        track: "Academic",
+                        term: "1st Term",
+                        ww_weight: 20,
+                        pt_weight: 50,
+                        ta_weight: 30,
+                        ww_hps: 100,
+                        pt_hps: 100,
+                        ta_hps: 100,
+                        teacher: "Sample Teacher"
+                    },
+                    students: [],
+                    grades: {}
+                };
+                saveAllData();
+                renderClassButtons();
+                currentClassId = id;
+                loadCurrentClass();
+                showToast('All data cleared', 'warning');
+                alert('All data cleared. A new sample class has been created.');
+            }
+        }
+
+        function refreshAllData() {
+            loadAllData();
+            refreshGradeSheet();
+            refreshClassRecord();
+            addLogEntry('teacher', 'Refresh', 'Data refreshed');
+            showToast('Data refreshed', 'info');
+        }
+
+        function updateStatus(msg) {
+            const sb = document.getElementById('status');
+            if (sb) sb.textContent = `✅ ${msg}`;
+            setTimeout(() => {
+                if (document.getElementById('status')?.textContent === `✅ ${msg}`)
+                    document.getElementById('status').textContent = '✅ Ready | ClassRecordCIES v1.3 | DO 015, s. 2026';
+            }, 3000);
+        }
+
+        // ==================== ADMIN PANEL ====================
+        let adminPanelOpen = true;
+
+        function toggleAdminPanel() {
+            adminPanelOpen = !adminPanelOpen;
+            const panel = document.getElementById('admin-panel');
+            const arrow = document.getElementById('admin-arrow');
+            if (adminPanelOpen) {
+                panel.classList.remove('collapsed');
+                arrow.textContent = '▼';
+            } else {
+                panel.classList.add('collapsed');
+                arrow.textContent = '▶';
+            }
+            localStorage.setItem('adminPanelOpen', adminPanelOpen ? 'true' : 'false');
+        }
+
+        // ==================== CLASS BUTTONS ====================
+        function renderClassButtons() {
+            const container = document.getElementById('class-buttons');
+            if (!container) return;
+            container.innerHTML = '';
+            for (const [id, cls] of Object.entries(teacherClasses)) {
+                const div = document.createElement('div');
+                div.style.display = 'inline-flex';
+                div.style.alignItems = 'center';
+                div.style.gap = '4px';
+
+                const btn = document.createElement('button');
+                btn.textContent =
+                    `${cls.classInfo.section} - ${cls.classInfo.subject} (${getUnits(cls.classInfo.classification)}u)`;
+                btn.className = 'class-btn' + (currentClassId === id ? ' active' : '');
+                btn.onclick = () => {
+                    currentClassId = id;
+                    loadCurrentClass();
+                    renderClassButtons();
+                    refreshGradeSheet();
+                    refreshClassRecord();
+                    addLogEntry('teacher', 'Open Class', `Opened ${cls.classInfo.section} - ${cls.classInfo.subject}`);
+                };
+
+                const del = document.createElement('button');
+                del.textContent = '✕';
+                del.className = 'delete-class';
+                del.title = 'Delete class';
+                del.onclick = (e) => { e.stopPropagation();
+                    deleteClass(id); };
+
+                div.appendChild(btn);
+                div.appendChild(del);
+                container.appendChild(div);
+            }
+        }
+
+        function deleteClass(id) {
+            const cls = teacherClasses[id];
+            if (!cls) return;
+            if (confirm(
+                    `⚠️ Delete "${cls.classInfo.section} - ${cls.classInfo.subject}"?\nThis will remove all student and grade data.`)) {
+                delete teacherClasses[id];
+                saveAllData();
+                renderClassButtons();
+                if (currentClassId === id) {
+                    const keys = Object.keys(teacherClasses);
+                    currentClassId = keys.length > 0 ? keys[0] : null;
+                    if (currentClassId) loadCurrentClass();
+                }
+                addLogEntry('teacher', 'Delete Class', `Deleted ${cls.classInfo.section} - ${cls.classInfo.subject}`);
+                showToast('Class deleted', 'warning');
+            }
+        }
+
+        function loadCurrentClass() {
+            if (!currentClassId || !teacherClasses[currentClassId]) return;
+            const cls = teacherClasses[currentClassId];
+            document.getElementById('section').value = cls.classInfo.section || '';
+            document.getElementById('subject').value = cls.classInfo.subject || '';
+            document.getElementById('subject_classification').value = cls.classInfo.classification || 'Core';
+            document.getElementById('track').value = cls.classInfo.track || 'Academic';
+            document.getElementById('term').value = cls.classInfo.term || '1st Term';
+            document.getElementById('ww_weight').value = cls.classInfo.ww_weight || 20;
+            document.getElementById('pt_weight').value = cls.classInfo.pt_weight || 50;
+            document.getElementById('ta_weight').value = cls.classInfo.ta_weight || 30;
+            document.getElementById('ww_hps').value = cls.classInfo.ww_hps || 100;
+            document.getElementById('pt_hps').value = cls.classInfo.pt_hps || 100;
+            document.getElementById('ta_hps').value = cls.classInfo.ta_hps || 100;
+            renderStudents();
+            refreshGradeSheet();
+            refreshClassRecord();
+            updateStatus(
+                `Loaded: ${cls.classInfo.section} - ${cls.classInfo.subject} (${getUnits(cls.classInfo.classification)} units)`
+                );
+        }
+
+        function saveClassInfo() {
+            if (!currentClassId) return;
+            const cls = teacherClasses[currentClassId];
+            cls.classInfo = {
+                section: document.getElementById('section').value,
+                subject: document.getElementById('subject').value,
+                classification: document.getElementById('subject_classification').value,
+                track: document.getElementById('track').value,
+                term: document.getElementById('term').value,
+                ww_weight: parseInt(document.getElementById('ww_weight').value) || 20,
+                pt_weight: parseInt(document.getElementById('pt_weight').value) || 50,
+                ta_weight: parseInt(document.getElementById('ta_weight').value) || 30,
+                ww_hps: parseInt(document.getElementById('ww_hps').value) || 100,
+                pt_hps: parseInt(document.getElementById('pt_hps').value) || 100,
+                ta_hps: parseInt(document.getElementById('ta_hps').value) || 100,
+                teacher: cls.classInfo.teacher || ''
+            };
+            saveAllData();
+            renderClassButtons();
+            addLogEntry('teacher', 'Save Class Info', `Updated ${cls.classInfo.section} - ${cls.classInfo.subject}`);
+            showToast('Class info saved', 'success');
+            alert('Class information saved!');
+        }
+
+        // ==================== STUDENT FUNCTIONS ====================
+        function getSortedStudents() {
+            if (!currentClassId || !teacherClasses[currentClassId]) return [];
+            const students = teacherClasses[currentClassId].students || [];
+            const male = students.filter(s => s.gender === 'MALE').sort((a, b) => a.last_name.localeCompare(b.last_name));
+            const female = students.filter(s => s.gender === 'FEMALE').sort((a, b) => a.last_name.localeCompare(b.last_name));
+            return [...male, ...female];
+        }
+
+        function renderStudents() {
+            const tbody = document.getElementById('students-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            const students = getSortedStudents();
+            students.forEach((s, idx) => {
+                const r = tbody.insertRow();
+                r.insertCell(0).textContent = s.no;
+                r.insertCell(1).textContent = s.gender;
+                r.insertCell(2).textContent = `${s.last_name}, ${s.first_name}`;
+                const ac = r.insertCell(3);
+                const btn = document.createElement('button');
+                btn.textContent = 'Delete';
+                btn.className = 'danger';
+                btn.style.background = '#e53e3e';
+                btn.style.padding = '4px 8px';
+                btn.onclick = () => {
+                    if (confirm(`Delete ${s.last_name}, ${s.first_name}?`)) {
+                        teacherClasses[currentClassId].students.splice(idx, 1);
+                        teacherClasses[currentClassId].students.forEach((s2, i2) => s2.no = i2 + 1);
+                        saveAllData();
+                        renderStudents();
+                        refreshGradeSheet();
+                        refreshClassRecord();
+                        addLogEntry('teacher', 'Delete Student', `Deleted ${s.last_name}, ${s.first_name}`);
+                        showToast(`Deleted ${s.last_name}, ${s.first_name}`, 'warning');
+                    }
+                };
+                ac.appendChild(btn);
+            });
+        }
+
+        function addStudent() {
+            const ln = document.getElementById('modal_lastname').value.trim();
+            const fn = document.getElementById('modal_firstname').value.trim();
+            const g = document.getElementById('modal_gender').value;
+            if (!ln || !fn) { alert('Enter both names'); return; }
+            const students = teacherClasses[currentClassId].students || [];
+            students.push({ no: students.length + 1, last_name: ln, first_name: fn, gender: g });
+            teacherClasses[currentClassId].students = students;
+            saveAllData();
+            renderStudents();
+            closeStudentModal();
+            refreshGradeSheet();
+            refreshClassRecord();
+            addLogEntry('teacher', 'Add Student', `Added ${ln}, ${fn}`);
+            showToast(`Added ${ln}, ${fn}`, 'success');
+        }
+
+        function generateSampleStudents() {
+            const students = [
+                { no: 1, last_name: "Dela Cruz", first_name: "Juan", gender: "MALE" },
+                { no: 2, last_name: "Santos", first_name: "Maria", gender: "FEMALE" },
+                { no: 3, last_name: "Reyes", first_name: "Jose", gender: "MALE" },
+                { no: 4, last_name: "Garcia", first_name: "Ana", gender: "FEMALE" }
+            ];
+            teacherClasses[currentClassId].students = students;
+            saveAllData();
+            renderStudents();
+            refreshGradeSheet();
+            refreshClassRecord();
+            addLogEntry('teacher', 'Generate Sample', 'Added 4 sample students');
+            showToast('Sample students generated', 'success');
+        }
+
+        function clearAllStudents() {
+            if (confirm('⚠️ Delete ALL students and their grades?')) {
+                teacherClasses[currentClassId].students = [];
+                teacherClasses[currentClassId].grades = {};
+                saveAllData();
+                renderStudents();
+                refreshGradeSheet();
+                refreshClassRecord();
+                addLogEntry('teacher', 'Clear Students', 'Cleared all students and grades');
+                showToast('All students cleared', 'warning');
+            }
+        }
+
+        function showStudentModal() {
+            document.getElementById('student-modal').style.display = 'block';
+            document.getElementById('modal_lastname').value = '';
+            document.getElementById('modal_firstname').value = '';
+        }
+
+        function closeStudentModal() { document.getElementById('student-modal').style.display = 'none'; }
+
+        function importStudents() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.csv';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const text = ev.target.result;
+                    const lines = text.split('\n');
+                    const newStudents = [];
+                    const start = lines[0].toLowerCase().includes('gender') || lines[0].toLowerCase().includes('last') ? 1 :
+                        0;
+                    for (let i = start; i < lines.length; i++) {
+                        if (!lines[i].trim()) continue;
+                        const cols = lines[i].split(',');
+                        if (cols.length >= 2) {
+                            let gender = 'MALE',
+                                lastName = '',
+                                firstName = '';
+                            if (cols.length >= 3) {
+                                gender = cols[0].replace(/["']/g, '').trim().toUpperCase();
+                                gender = (gender === 'FEMALE' || gender === 'F' ? 'FEMALE' : 'MALE');
+                                lastName = cols[1].replace(/["']/g, '').trim();
+                                firstName = cols[2].replace(/["']/g, '').trim();
+                            } else {
+                                lastName = cols[0].replace(/["']/g, '').trim();
+                                firstName = cols[1].replace(/["']/g, '').trim();
+                            }
+                            if (lastName && firstName) newStudents.push({ no: newStudents.length + 1, last_name: lastName,
+                                first_name: firstName, gender: gender });
+                        }
+                    }
+                    if (newStudents.length > 0) {
+                        teacherClasses[currentClassId].students = newStudents;
+                        saveAllData();
+                        renderStudents();
+                        refreshGradeSheet();
+                        refreshClassRecord();
+                        addLogEntry('teacher', 'Import Students', `Imported ${newStudents.length} students`);
+                        showToast(`Imported ${newStudents.length} students`, 'success');
+                        alert(`Imported ${newStudents.length} students!`);
+                    } else alert('No valid students found.');
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        function exportStudents() {
+            let csv = 'Gender,Last Name,First Name\n';
+            const students = getSortedStudents();
+            students.forEach(s => { csv += `"${s.gender}","${s.last_name}","${s.first_name}"\n`; });
+            const cls = teacherClasses[currentClassId];
+            const fn = getTeacherFileName(cls.classInfo.section, cls.classInfo.subject, cls.classInfo.teacher, cls.classInfo
+                .classification, 'Students', 'csv');
+            downloadFile(csv, fn, 'text/csv');
+            addLogEntry('teacher', 'Export Students', `Exported ${students.length} students`);
+        }
+
+        // ==================== GRADE HELPERS ====================
+        function getHPS(cls, comp) { return comp === 'ww' ? cls.classInfo.ww_hps : (comp === 'pt' ? cls.classInfo.pt_hps :
+            cls.classInfo.ta_hps); }
+
+        function getWeight(cls, comp) { return comp === 'ww' ? cls.classInfo.ww_weight : (comp === 'pt' ? cls.classInfo
+            .pt_weight : cls.classInfo.ta_weight); }
+
+        function computeComponent(cls, studentNo, term, comp) {
+            const g = cls.grades[term]?.[studentNo];
+            if (!g) return { raw: null, ps: null, ws: null };
+            const raw = g[`${comp}_raw`] || 0;
+            const hps = getHPS(cls, comp);
+            const ps = (raw / hps) * 100;
+            const ws = ps * (getWeight(cls, comp) / 100);
+            return { raw, ps, ws };
+        }
+
+        function computeInitialGrade(cls, studentNo, term) {
+            const ww = computeComponent(cls, studentNo, term, 'ww');
+            const pt = computeComponent(cls, studentNo, term, 'pt');
+            const ta = computeComponent(cls, studentNo, term, 'ta');
+            if (ww.ws === null && pt.ws === null && ta.ws === null) return null;
+            return Math.round(((ww.ws || 0) + (pt.ws || 0) + (ta.ws || 0)) * 100) / 100;
+        }
+
+        function computeSubjectGrade(cls, studentNo, term) {
+            const init = computeInitialGrade(cls, studentNo, term);
+            return init !== null ? transmuteGrade(init) : null;
+        }
+
+        function computeFinalYearGrade(cls, studentNo) {
+            const grades = [];
+            for (let t = 1; t <= 3; t++) {
+                const g = computeSubjectGrade(cls, studentNo, t.toString());
+                if (g !== null && g > 0) grades.push(g);
+            }
+            if (grades.length === 0) return null;
+            return Math.round(grades.reduce((a, b) => a + b, 0) / grades.length);
+        }
+
+        function getGradeWithDescriptor(grade) {
+            const d = getGradeDescriptor(grade);
+            return d ? `${grade} ${d.text}` : grade;
+        }
+
+        // ==================== GRADE ENTRY ====================
+        function loadGrades() {
+            const term = document.getElementById('term-select').value;
+            const thead = document.getElementById('grades-header');
+            const tbody = document.getElementById('grades-tbody');
+            if (!thead || !tbody) return;
+            const cls = teacherClasses[currentClassId];
+            thead.innerHTML =
+                `<th>No.</th><th>Gender</th><th>Student Name</th><th>WW Raw</th><th>WW HPS: ${getHPS(cls,'ww')}</th><th>PT Raw</th><th>PT HPS: ${getHPS(cls,'pt')}</th><th>TA Raw</th><th>TA HPS: ${getHPS(cls,'ta')}</th><th>Subject Grade</th><th>Descriptor</th>`;
+            tbody.innerHTML = '';
+            const students = getSortedStudents();
+            students.forEach(s => {
+                const g = cls.grades[term]?.[s.no] || {};
+                const subjectGrade = computeSubjectGrade(cls, s.no, term);
+                const r = tbody.insertRow();
+                r.insertCell(0).textContent = s.no;
+                r.insertCell(1).textContent = s.gender;
+                r.insertCell(2).textContent = `${s.last_name}, ${s.first_name}`;
+                const wwCell = r.insertCell(3);
+                const wwInp = document.createElement('input');
+                wwInp.type = 'number';
+                wwInp.value = g.ww_raw !== undefined ? g.ww_raw : '';
+                wwInp.className = 'grade-input';
+                wwCell.appendChild(wwInp);
+                r.insertCell(4).textContent = getHPS(cls, 'ww');
+                const ptCell = r.insertCell(5);
+                const ptInp = document.createElement('input');
+                ptInp.type = 'number';
+                ptInp.value = g.pt_raw !== undefined ? g.pt_raw : '';
+                ptInp.className = 'grade-input';
+                ptCell.appendChild(ptInp);
+                r.insertCell(6).textContent = getHPS(cls, 'pt');
+                const taCell = r.insertCell(7);
+                const taInp = document.createElement('input');
+                taInp.type = 'number';
+                taInp.value = g.ta_raw !== undefined ? g.ta_raw : '';
+                taInp.className = 'grade-input';
+                taCell.appendChild(taInp);
+                r.insertCell(8).textContent = getHPS(cls, 'ta');
+                r.insertCell(9).textContent = subjectGrade !== null ? subjectGrade : '';
+                r.insertCell(10).innerHTML = subjectGrade !== null ? renderDescriptor(subjectGrade) : '';
+                r.wwInp = wwInp;
+                r.ptInp = ptInp;
+                r.taInp = taInp;
+                r.sno = s.no;
+            });
+        }
+
+        function saveGrades() {
+            const term = document.getElementById('term-select').value;
+            const cls = teacherClasses[currentClassId];
+            if (!cls.grades[term]) cls.grades[term] = {};
+            const rows = document.getElementById('grades-tbody').rows;
+            let count = 0;
+            for (let i = 0; i < rows.length; i++) {
+                const r = rows[i];
+                const sno = parseInt(r.cells[0].textContent);
+                const ww = parseFloat(r.cells[3].querySelector('input').value) || 0;
+                const pt = parseFloat(r.cells[5].querySelector('input').value) || 0;
+                const ta = parseFloat(r.cells[7].querySelector('input').value) || 0;
+                cls.grades[term][sno] = { ww_raw: ww, pt_raw: pt, ta_raw: ta };
+                if (ww || pt || ta) count++;
+            }
+            saveAllData();
+            addLogEntry('teacher', 'Save Grades', `Term ${term} - ${count} students updated`);
+            showToast(`Term ${term} saved (${count} students)`, 'success');
+            alert(`Term ${term} saved!`);
+            loadGrades();
+            refreshGradeSheet();
+            refreshClassRecord();
+        }
+
+        function copyPreviousTerm() {
+            const cur = parseInt(document.getElementById('term-select').value);
+            if (cur === 1) { alert('No previous term'); return; }
+            const prev = cur - 1;
+            const cls = teacherClasses[currentClassId];
+            if (!cls.grades[prev] || Object.keys(cls.grades[prev]).length === 0) { alert(`No data in Term ${prev}`); return; }
+            cls.grades[cur] = JSON.parse(JSON.stringify(cls.grades[prev]));
+            saveAllData();
+            addLogEntry('teacher', 'Copy Term', `Copied Term ${prev} to ${cur}`);
+            loadGrades();
+            refreshGradeSheet();
+            refreshClassRecord();
+            showToast(`Copied Term ${prev} to ${cur}`, 'success');
+        }
+
+        function clearTermGrades() {
+            const term = document.getElementById('term-select').value;
+            const cls = teacherClasses[currentClassId];
+            if (!cls.grades[term] || Object.keys(cls.grades[term]).length === 0) {
+                alert(`No grades in Term ${term}`);
+                return;
+            }
+            if (confirm(`⚠️ Clear ALL grades for Term ${term}?`)) {
+                cls.grades[term] = {};
+                saveAllData();
+                loadGrades();
+                refreshGradeSheet();
+                refreshClassRecord();
+                addLogEntry('teacher', 'Clear Grades', `Cleared Term ${term}`);
+                showToast(`Term ${term} grades cleared`, 'warning');
+            }
+        }
+
+        function exportGradesData() {
+            const cls = teacherClasses[currentClassId];
+            if (!cls) return;
+            let csv =
+                'Term,Student No,Student Name,Gender,WW Raw,PT Raw,TA Raw,Subject Grade,Descriptor,Remarks\n';
+            for (let term = 1; term <= 3; term++) {
+                const students = getSortedStudents();
+                students.forEach(s => {
+                    const g = cls.grades[term]?.[s.no] || {};
+                    const sg = computeSubjectGrade(cls, s.no, term.toString());
+                    const d = getGradeDescriptor(sg);
+                    const rem = sg ? (sg >= 75 ? 'PASSED' : 'FAILED') : '';
+                    csv +=
+                        `"${term}","${s.no}","${s.last_name}, ${s.first_name}","${s.gender}","${g.ww_raw || 0}","${g.pt_raw || 0}","${g.ta_raw || 0}","${sg || ''}","${d ? d.text : ''}","${rem}"\n`;
+                });
+            }
+            const fn = getTeacherFileName(cls.classInfo.section, cls.classInfo.subject, cls.classInfo.teacher, cls.classInfo
+                .classification, 'GradesData', 'csv');
+            downloadFile(csv, fn, 'text/csv');
+            addLogEntry('teacher', 'Export', 'Exported grades data');
+            showToast('Grades data exported', 'success');
+        }
+
+        // ==================== CLASS RECORD ====================
+        function refreshClassRecord() {
+            if (!currentClassId) return;
+            const cls = teacherClasses[currentClassId];
+            const thead = document.getElementById('classrecord-header');
+            const tbody = document.getElementById('classrecord-tbody');
+            if (!thead || !tbody) return;
+            thead.innerHTML =
+                `<tr><th>No.</th><th>Gender</th><th>Student Name</th><th colspan="4" style="text-align:center;background:#cbd5e0;">Term 1</th><th colspan="4" style="text-align:center;background:#cbd5e0;">Term 2</th><th colspan="4" style="text-align:center;background:#cbd5e0;">Term 3</th></tr>`;
+            const subRow = document.createElement('tr');
+            subRow.innerHTML =
+                `<th></th><th></th><th></th><th>WW</th><th>PT</th><th>TA</th><th>Grade</th><th>WW</th><th>PT</th><th>TA</th><th>Grade</th><th>WW</th><th>PT</th><th>TA</th><th>Grade</th>`;
+            thead.appendChild(subRow);
+            tbody.innerHTML = '';
+            const students = getSortedStudents();
+            students.forEach(s => {
+                const row = tbody.insertRow();
+                row.insertCell(0).textContent = s.no;
+                row.insertCell(1).textContent = s.gender;
+                row.insertCell(2).textContent = `${s.last_name}, ${s.first_name}`;
+                for (let t = 1; t <= 3; t++) {
+                    const ww = computeComponent(cls, s.no, t.toString(), 'ww');
+                    const pt = computeComponent(cls, s.no, t.toString(), 'pt');
+                    const ta = computeComponent(cls, s.no, t.toString(), 'ta');
+                    const termGrade = computeSubjectGrade(cls, s.no, t.toString());
+                    row.insertCell(3 + (t - 1) * 4).textContent = ww.raw !== null ? `${ww.raw}/${getHPS(cls,'ww')}` :
+                        '-';
+                    row.insertCell(4 + (t - 1) * 4).textContent = pt.raw !== null ? `${pt.raw}/${getHPS(cls,'pt')}` :
+                        '-';
+                    row.insertCell(5 + (t - 1) * 4).textContent = ta.raw !== null ? `${ta.raw}/${getHPS(cls,'ta')}` :
+                        '-';
+                    row.insertCell(6 + (t - 1) * 4).textContent = termGrade !== null ? termGrade : '-';
+                }
+            });
+            updateStatus('Class Record refreshed');
+        }
+
+        function downloadClassRecordTemplate() {
+            const cls = teacherClasses[currentClassId];
+            if (!cls) { alert('Please select a class'); return; }
+            const students = getSortedStudents();
+            if (students.length === 0) { alert('No students'); return; }
+            const data = [
+                ['Student No', 'Last Name', 'First Name', 'Gender',
+                    'Term1_WW', 'Term1_PT', 'Term1_TA',
+                    'Term2_WW', 'Term2_PT', 'Term2_TA',
+                    'Term3_WW', 'Term3_PT', 'Term3_TA'
+                ]
+            ];
+            students.forEach(s => {
+                const row = [s.no, s.last_name, s.first_name, s.gender];
+                for (let i = 0; i < 9; i++) row.push('');
+                data.push(row);
+            });
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            ws['!cols'] = [{ wch: 10 }, { wch: 15 }, { wch: 15 }, { wch: 8 }, { wch: 10 }, { wch: 10 }, { wch: 10 },
+            { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }];
+            XLSX.utils.book_append_sheet(wb, ws, 'Template');
+            XLSX.writeFile(wb,
+                `Class_Record_Template_${cls.classInfo.section}_${cls.classInfo.subject}_DO015.xlsx`);
+            addLogEntry('teacher', 'Download Template', `Template for ${cls.classInfo.section} - ${cls.classInfo.subject}`);
+            showToast('Template downloaded', 'success');
+        }
+
+        function uploadClassRecordFromExcel() {
+            const cls = teacherClasses[currentClassId];
+            if (!cls) { alert('Please select a class'); return; }
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.xlsx, .xls, .csv';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const data = new Uint8Array(ev.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
+                    if (rows.length < 2) { alert('No data rows'); return; }
+                    const headers = rows[0];
+                    const ci = {
+                        studentNo: headers.findIndex(h => h && h.toString().toLowerCase().includes('student no')),
+                        lastName: headers.findIndex(h => h && h.toString().toLowerCase().includes('last name')),
+                        firstName: headers.findIndex(h => h && h.toString().toLowerCase().includes('first name')),
+                        gender: headers.findIndex(h => h && h.toString().toLowerCase().includes('gender')),
+                        t1ww: headers.findIndex(h => h && h.toString().toLowerCase().includes('term1_ww')),
+                        t1pt: headers.findIndex(h => h && h.toString().toLowerCase().includes('term1_pt')),
+                        t1ta: headers.findIndex(h => h && h.toString().toLowerCase().includes('term1_ta')),
+                        t2ww: headers.findIndex(h => h && h.toString().toLowerCase().includes('term2_ww')),
+                        t2pt: headers.findIndex(h => h && h.toString().toLowerCase().includes('term2_pt')),
+                        t2ta: headers.findIndex(h => h && h.toString().toLowerCase().includes('term2_ta')),
+                        t3ww: headers.findIndex(h => h && h.toString().toLowerCase().includes('term3_ww')),
+                        t3pt: headers.findIndex(h => h && h.toString().toLowerCase().includes('term3_pt')),
+                        t3ta: headers.findIndex(h => h && h.toString().toLowerCase().includes('term3_ta'))
+                    };
+                    let startRow = 1;
+                    let actual = ci;
+                    if (ci.studentNo === -1 && rows[0] && rows[0][0] && !isNaN(parseInt(rows[0][0]))) {
+                        startRow = 0;
+                        actual = { studentNo: 0, lastName: 1, firstName: 2, gender: 3, t1ww: 4, t1pt: 5, t1ta: 6,
+                            t2ww: 7, t2pt: 8, t2ta: 9, t3ww: 10, t3pt: 11, t3ta: 12 };
+                    }
+                    let count = 0;
+                    const newGrades = { 1: {}, 2: {}, 3: {} };
+                    let updatedStudents = [];
+                    for (let i = startRow; i < rows.length; i++) {
+                        const row = rows[i];
+                        if (!row || !row[actual.lastName] || !row[actual.firstName]) continue;
+                        const sno = parseInt(row[actual.studentNo]) || (i - startRow + 1);
+                        const ln = row[actual.lastName]?.toString().trim() || '';
+                        const fn = row[actual.firstName]?.toString().trim() || '';
+                        const gender = row[actual.gender]?.toString().trim().toUpperCase() || 'MALE';
+                        if (!ln || !fn) continue;
+                        if (!cls.students.find(s => s.last_name === ln && s.first_name === fn)) {
+                            updatedStudents.push({ no: sno, last_name: ln, first_name: fn, gender: gender === 'FEMALE' ?
+                                    'FEMALE' : 'MALE' });
+                        }
+                        const t1ww = parseFloat(row[actual.t1ww]) || 0;
+                        const t1pt = parseFloat(row[actual.t1pt]) || 0;
+                        const t1ta = parseFloat(row[actual.t1ta]) || 0;
+                        const t2ww = parseFloat(row[actual.t2ww]) || 0;
+                        const t2pt = parseFloat(row[actual.t2pt]) || 0;
+                        const t2ta = parseFloat(row[actual.t2ta]) || 0;
+                        const t3ww = parseFloat(row[actual.t3ww]) || 0;
+                        const t3pt = parseFloat(row[actual.t3pt]) || 0;
+                        const t3ta = parseFloat(row[actual.t3ta]) || 0;
+                        if (t1ww || t1pt || t1ta) newGrades[1][sno] = { ww_raw: t1ww, pt_raw: t1pt, ta_raw: t1ta };
+                        if (t2ww || t2pt || t2ta) newGrades[2][sno] = { ww_raw: t2ww, pt_raw: t2pt, ta_raw: t2ta };
+                        if (t3ww || t3pt || t3ta) newGrades[3][sno] = { ww_raw: t3ww, pt_raw: t3pt, ta_raw: t3ta };
+                        count++;
+                    }
+                    if (updatedStudents.length > 0) {
+                        teacherClasses[currentClassId].students = updatedStudents;
+                        renderStudents();
+                    }
+                    for (let term of [1, 2, 3]) {
+                        if (!teacherClasses[currentClassId].grades[term]) teacherClasses[currentClassId].grades[
+                        term] = {};
+                        Object.assign(teacherClasses[currentClassId].grades[term], newGrades[term]);
+                    }
+                    saveAllData();
+                    loadGrades();
+                    refreshGradeSheet();
+                    refreshClassRecord();
+                    addLogEntry('teacher', 'Import', `Imported ${count} students from Excel`);
+                    showToast(`Imported ${count} students`, 'success');
+                    alert(`Imported ${count} students!`);
+                };
+                reader.readAsArrayBuffer(file);
+            };
+            input.click();
+        }
+
+        function exportClassRecordToExcel() {
+            refreshClassRecord();
+            const cls = teacherClasses[currentClassId];
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.table_to_sheet(document.getElementById('classrecord-table'));
+            XLSX.utils.book_append_sheet(wb, ws, 'Class Record');
+            const fn = getTeacherFileName(cls.classInfo.section, cls.classInfo.subject, cls.classInfo.teacher, cls.classInfo
+                .classification, 'ClassRecordData', 'xlsx');
+            XLSX.writeFile(wb, fn);
+            addLogEntry('teacher', 'Export', `Exported Class Record to ${fn}`);
+            showToast('Class Record exported', 'success');
+        }
+
+        function printClassRecord() {
+            refreshClassRecord();
+            const cls = teacherClasses[currentClassId];
+            const w = window.open('', '_blank');
+            w.document.write(`
+                <html><head><title>Class Record</title>
+                <style>@page{size:landscape;margin:0.5in}body{font-family:Arial;margin:20px}table{border-collapse:collapse;width:100%;font-size:9px}th,td{border:1px solid black;padding:4px}th{background:#f0f0f0}</style>
+                </head><body>
+                <div style="text-align:center;"><div>Republic of the Philippines</div><div><strong>Department of Education</strong></div><div>Region IX, Zamboanga Peninsula</div><div>Division of Zamboanga del Sur</div><div>Molave East District</div><div style="font-weight:bold;">MOLAVE VOCATIONAL TECHNICAL SCHOOL</div><div>${cls?.classInfo.section || ''}</div><hr></div>
+                <h3 style="text-align:center">CLASS RECORD</h3>
+                <p><strong>Subject:</strong> ${cls?.classInfo.subject || ''} (${getUnits(cls?.classInfo.classification)} units) | <strong>Teacher:</strong> ${cls?.classInfo.teacher || ''}</p>
+                ${document.getElementById('classrecord-table').outerHTML}
+                <div style="margin-top:30px;"><table style="width:100%;border:none;"><tr><td style="text-align:center;border:none;">_________________________<br>Subject Teacher<br>Submitted by:</td><td style="text-align:center;border:none;">_________________________<br>Deapartment Head<br>SHS Department<br>Reviewed by:</td><td style="text-align:center;border:none;">_________________________<br>LUTHER D. CASTELO, EdD<br>SHS DepartmentV<br>Approved by:</td></tr></table></div>
+                <div style="text-align:center;margin-top:20px;">ClassRecordCIES v1.3 | DO 015, s. 2026 Compliant</div>
+                </body></html>
+            `);
+            w.document.close();
+            w.print();
+        }
+
+        // ==================== GRADE SHEET ====================
+        function refreshGradeSheet() {
+            if (!currentClassId) return;
+            const cls = teacherClasses[currentClassId];
+            const thead = document.getElementById('gradesheet-header');
+            const tbody = document.getElementById('gradesheet-tbody');
+            if (!thead || !tbody) return;
+            const units = getUnits(cls.classInfo.classification);
+            thead.innerHTML = `<tr>
+                <th>No.</th><th>Gender</th><th>Student Name</th>
+                <th>Term 1</th><th>T1 Wtd (×${units})</th>
+                <th>Term 2</th><th>T2 Wtd (×${units})</th>
+                <th>Term 3</th><th>T3 Wtd (×${units})</th>
+                <th>Final Grade</th><th>Descriptor</th><th>Remarks</th>
+            </tr>`;
+            tbody.innerHTML = '';
+            const students = getSortedStudents();
+            students.forEach(s => {
+                const t1 = computeSubjectGrade(cls, s.no, '1');
+                const t2 = computeSubjectGrade(cls, s.no, '2');
+                const t3 = computeSubjectGrade(cls, s.no, '3');
+                const w1 = t1 !== null ? t1 * units : null;
+                const w2 = t2 !== null ? t2 * units : null;
+                const w3 = t3 !== null ? t3 * units : null;
+                const final = computeFinalYearGrade(cls, s.no);
+                const d = getGradeDescriptor(final);
+                const remark = final ? (final >= 75 ? 'PASSED' : 'FAILED') : '';
+                const row = tbody.insertRow();
+                row.insertCell(0).textContent = s.no;
+                row.insertCell(1).textContent = s.gender;
+                row.insertCell(2).textContent = `${s.last_name}, ${s.first_name}`;
+                row.insertCell(3).textContent = t1 !== null ? t1 : '';
+                row.insertCell(4).textContent = w1 !== null ? w1 : '';
+                row.insertCell(5).textContent = t2 !== null ? t2 : '';
+                row.insertCell(6).textContent = w2 !== null ? w2 : '';
+                row.insertCell(7).textContent = t3 !== null ? t3 : '';
+                row.insertCell(8).textContent = w3 !== null ? w3 : '';
+                row.insertCell(9).textContent = final !== null ? final : '';
+                row.insertCell(10).innerHTML = final !== null ? renderDescriptor(final) : '';
+                row.insertCell(11).textContent = remark;
+            });
+            updateStatus('Grade Sheet refreshed');
+        }
+
+        function exportGradeSheetToExcel() {
+            refreshGradeSheet();
+            const cls = teacherClasses[currentClassId];
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.table_to_sheet(document.getElementById('gradesheet-table'));
+            XLSX.utils.book_append_sheet(wb, ws, 'Grade Sheet');
+            const fn = getTeacherFileName(cls.classInfo.section, cls.classInfo.subject, cls.classInfo.teacher, cls.classInfo
+                .classification, 'GradeSheet', 'xlsx');
+            XLSX.writeFile(wb, fn);
+            addLogEntry('teacher', 'Export', `Exported Grade Sheet to ${fn}`);
+            showToast('Grade Sheet exported', 'success');
+        }
+
+        function printGradeSheet() {
+            refreshGradeSheet();
+            const cls = teacherClasses[currentClassId];
+            const w = window.open('', '_blank');
+            w.document.write(`
+                <html><head><title>Grade Sheet</title>
+                <style>@page{size:portrait;margin:0.5in}body{font-family:Arial;margin:20px}table{border-collapse:collapse;width:100%;font-size:11px}th,td{border:1px solid black;padding:6px}th{background:#f0f0f0}</style>
+                </head><body>
+                <div style="text-align:center;"><div>Republic of the Philippines</div><div><strong>Department of Education</strong></div><div>Region IX, Zamboanga Peninsula</div><div>Division of Zamboanga del Sur</div><div>Molave East District</div><div style="font-weight:bold;">MOLAVE VOCATIONAL TECHNICAL SCHOOL</div><div>${cls?.classInfo.section || ''}</div><hr></div>
+                <h3 style="text-align:center">GRADE SHEET</h3>
+                <p><strong>Subject:</strong> ${cls?.classInfo.subject || ''} (${getUnits(cls?.classInfo.classification)} units) | <strong>Teacher:</strong> ${cls?.classInfo.teacher || ''}</p>
+                ${document.getElementById('gradesheet-table').outerHTML}
+                <div style="margin-top:30px;"><table style="width:100%;border:none;"><tr><td style="text-align:center;border:none;">_________________________<br>Subject Teacher<br>Submitted by:</td><td style="text-align:center;border:none;">_________________________<br>Deapartment Head<br>SHS Department<br>Reviewed by:</td><td style="text-align:center;border:none;">_________________________<br>LUTHER D. CASTELO, EdD<br>SHS DepartmentV<br>Approved by:</td></tr></table></div>
+                <div style="text-align:center;margin-top:20px;">ClassRecordCIES v1.3 | DO 015, s. 2026 Compliant</div>
+                </body></html>
+            `);
+            w.document.close();
+            w.print();
+        }
+
+        // ==================== ANALYTICS DASHBOARD ====================
+        function updateAnalyticsVariable() {
+            const reportType = document.getElementById('analytics-report-type').value;
+            const varSelect = document.getElementById('analytics-variable');
+            varSelect.innerHTML = '';
+            if (reportType === 'individual-student') {
+                const students = getSortedStudents();
+                students.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.no;
+                    opt.textContent = `${s.last_name}, ${s.first_name}`;
+                    varSelect.appendChild(opt);
+                });
+            } else if (reportType === 'grade-distribution' || reportType === 'term-trend') {
+                ['Term 1', 'Term 2', 'Term 3', 'All Terms'].forEach(t => {
+                    const opt = document.createElement('option');
+                    opt.value = t.toLowerCase().replace(' ', '');
+                    opt.textContent = t;
+                    varSelect.appendChild(opt);
+                });
+            } else {
+                ['All'].forEach(t => {
+                    const opt = document.createElement('option');
+                    opt.value = 'all';
+                    opt.textContent = t;
+                    varSelect.appendChild(opt);
+                });
+            }
+        }
+
+        function generateAnalyticsReport() {
+            const reportType = document.getElementById('analytics-report-type').value;
+            const variable = document.getElementById('analytics-variable').value;
+            const output = document.getElementById('analytics-output');
+            const cls = teacherClasses[currentClassId];
+            if (!cls) { output.innerHTML = '<p style="padding:20px;color:#e53e3e;">Please select a class first.</p>'; return; }
+            const students = getSortedStudents();
+            if (students.length === 0) { output.innerHTML = '<p style="padding:20px;color:#e53e3e;">No students in this class.</p>'; return; }
+
+            let html = '';
+            let data = [];
+
+            switch (reportType) {
+                case 'grade-distribution':
+                    html = generateGradeDistributionReport(cls, students, variable, output);
+                    break;
+                case 'term-trend':
+                    html = generateTermTrendReport(cls, students, variable);
+                    break;
+                case 'proficiency-levels':
+                    html = generateProficiencyReport(cls, students);
+                    break;
+                case 'class-summary':
+                    html = generateClassSummaryReport(cls, students);
+                    break;
+                case 'individual-student':
+                    html = generateIndividualStudentReport(cls, students, variable);
+                    break;
+                case 'content-domains':
+                    html = generateContentDomainReport(cls, students);
+                    break;
+                case 'cognitive-domains':
+                    html = generateCognitiveDomainReport(cls, students);
+                    break;
+                default:
+                    html = '<p>Select a report type.</p>';
+            }
+            output.innerHTML = html;
+            addLogEntry('teacher', 'Analytics', `Generated ${reportType} report`);
+            showToast('Report generated', 'success');
+        }
+
+        function generateGradeDistributionReport(cls, students, variable) {
+            const termMap = { term1: '1', term2: '2', term3: '3', all: 'all' };
+            const termKey = termMap[variable] || 'all';
+            const ranges = [
+                { label: 'Advancing (90-100)', min: 90, max: 100, count: 0 },
+                { label: 'Benchmarking (80-89)', min: 80, max: 89, count: 0 },
+                { label: 'Connecting (75-79)', min: 75, max: 79, count: 0 },
+                { label: 'Developing (65-74)', min: 65, max: 74, count: 0 },
+                { label: 'Emerging (0-64)', min: 0, max: 64, count: 0 }
+            ];
+            let total = 0;
+
+            students.forEach(s => {
+                let grade = null;
+                if (termKey === 'all') {
+                    grade = computeFinalYearGrade(cls, s.no);
+                } else {
+                    grade = computeSubjectGrade(cls, s.no, termKey);
+                }
+                if (grade !== null && grade > 0) {
+                    total++;
+                    const r = ranges.find(r => grade >= r.min && grade <= r.max);
+                    if (r) r.count++;
+                }
+            });
+
+            let html = `<h3>Grade Distribution - ${variable.toUpperCase()}</h3><table><thead><tr><th>Range</th><th>Count</th><th>Percentage</th></tr></thead><tbody>`;
+            ranges.forEach(r => {
+                const pct = total > 0 ? ((r.count / total) * 100).toFixed(1) : 0;
+                html += `<tr><td>${r.label}</td><td>${r.count}</td><td>${pct}%</td></tr>`;
+            });
+            html += `<tr style="font-weight:bold;"><td>Total</td><td>${total}</td><td>100%</td></tr></tbody></table>`;
+
+            // Bar chart (simple ASCII)
+            html += `<div style="margin-top:15px;"><strong>Visual Distribution:</strong><br>`;
+            ranges.forEach(r => {
+                const pct = total > 0 ? ((r.count / total) * 100) : 0;
+                const bar = '█'.repeat(Math.round(pct / 2));
+                html +=
+                    `<div style="font-size:11px;display:flex;align-items:center;gap:10px;"><span style="width:120px;">${r.label}</span><span style="background:#e2e8f0;height:18px;display:inline-block;min-width:20px;">${bar}</span> <span>${r.count}</span></div>`;
+            });
+            html += `</div>`;
+            return html;
+        }
+
+        function generateTermTrendReport(cls, students, variable) {
+            const terms = variable === 'all' ? ['1', '2', '3'] : [variable.replace('term', '')];
+            const termLabels = terms.map(t => `Term ${t}`);
+            let html =
+                `<h3>Term Performance Trend</h3><table><thead><tr><th>Student</th>${termLabels.map(t => `<th>${t}</th>`).join('')}<th>Trend</th></tr></thead><tbody>`;
+            students.forEach(s => {
+                const grades = terms.map(t => computeSubjectGrade(cls, s.no, t));
+                const valid = grades.filter(g => g !== null && g > 0);
+                const avg = valid.length > 0 ? valid.reduce((a, b) => a + b, 0) / valid.length : 0;
+                const trend = valid.length >= 2 ? (valid[valid.length - 1] - valid[0]).toFixed(1) : '-';
+                html +=
+                    `<tr><td>${s.last_name}, ${s.first_name}</td>${grades.map(g => `<td>${g !== null ? g : '-'}</td>`).join('')}<td>${trend !== '-' ? (trend > 0 ? '📈 +' : '📉 ') + trend : '-'}</td></tr>`;
+            });
+            html += `</tbody></table>`;
+            return html;
+        }
+
+        function generateProficiencyReport(cls, students) {
+            let html =
+                `<h3>Proficiency Level Summary</h3><table><thead><tr><th>Student</th><th>Final Grade</th><th>Proficiency Level</th><th>Status</th></tr></thead><tbody>`;
+            students.forEach(s => {
+                const final = computeFinalYearGrade(cls, s.no);
+                const d = getGradeDescriptor(final);
+                const status = final !== null ? (final >= 75 ? '✅ PASSED' : '❌ FAILED') : '';
+                html +=
+                    `<tr><td>${s.last_name}, ${s.first_name}</td><td>${final !== null ? final : '-'}</td><td>${d ? d.text : '-'}</td><td>${status}</td></tr>`;
+            });
+            html += `</tbody></table>`;
+            return html;
+        }
+
+        function generateClassSummaryReport(cls, students) {
+            const grades = [];
+            const maleGrades = [];
+            const femaleGrades = [];
+            const termStats = { 1: [], 2: [], 3: [] };
+
+            students.forEach(s => {
+                const final = computeFinalYearGrade(cls, s.no);
+                if (final !== null && final > 0) {
+                    grades.push(final);
+                    if (s.gender === 'MALE') maleGrades.push(final);
+                    else if (s.gender === 'FEMALE') femaleGrades.push(final);
+                }
+                for (let t = 1; t <= 3; t++) {
+                    const g = computeSubjectGrade(cls, s.no, t.toString());
+                    if (g !== null && g > 0) termStats[t].push(g);
+                }
+            });
+
+            const avg = grades.length > 0 ? (grades.reduce((a, b) => a + b, 0) / grades.length).toFixed(2) : 0;
+            const max = grades.length > 0 ? Math.max(...grades) : 0;
+            const min = grades.length > 0 ? Math.min(...grades) : 0;
+            const passed = grades.filter(g => g >= 75).length;
+            const failed = grades.length - passed;
+            const passRate = grades.length > 0 ? ((passed / grades.length) * 100).toFixed(1) : 0;
+
+            let html = `
+                <h3>Class Performance Summary</h3>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:15px;">
+                    <div style="background:#f7fafc;padding:10px;text-align:center;border-radius:8px;"><strong>Total</strong><br>${students.length}</div>
+                    <div style="background:#f7fafc;padding:10px;text-align:center;border-radius:8px;"><strong>Mean</strong><br>${avg}</div>
+                    <div style="background:#f7fafc;padding:10px;text-align:center;border-radius:8px;"><strong>Highest</strong><br>${max}</div>
+                    <div style="background:#f7fafc;padding:10px;text-align:center;border-radius:8px;"><strong>Lowest</strong><br>${min}</div>
+                    <div style="background:#f7fafc;padding:10px;text-align:center;border-radius:8px;"><strong>Passed</strong><br>${passed}</div>
+                    <div style="background:#f7fafc;padding:10px;text-align:center;border-radius:8px;"><strong>Failed</strong><br>${failed}</div>
+                    <div style="background:#f7fafc;padding:10px;text-align:center;border-radius:8px;"><strong>Pass Rate</strong><br>${passRate}%</div>
+                </div>
+                <h4>Term Performance</h4>
+                <table><thead><tr><th>Term</th><th>Mean</th><th>Highest</th><th>Lowest</th></tr></thead><tbody>
+                ${[1,2,3].map(t => {
+                    const g = termStats[t];
+                    const m = g.length > 0 ? (g.reduce((a,b)=>a+b,0)/g.length).toFixed(2) : 0;
+                    const h = g.length > 0 ? Math.max(...g) : 0;
+                    const l = g.length > 0 ? Math.min(...g) : 0;
+                    return `<tr><td>Term ${t}</td><td>${m}</td><td>${h}</td><td>${l}</td></tr>`;
+                }).join('')}
+                </tbody></table>`;
+            return html;
+        }
+
+        function generateIndividualStudentReport(cls, students, studentNo) {
+            const s = students.find(st => st.no == studentNo);
+            if (!s) return '<p>Student not found.</p>';
+            const t1 = computeSubjectGrade(cls, s.no, '1');
+            const t2 = computeSubjectGrade(cls, s.no, '2');
+            const t3 = computeSubjectGrade(cls, s.no, '3');
+            const final = computeFinalYearGrade(cls, s.no);
+            const d = getGradeDescriptor(final);
+            const remarks = final !== null ? (final >= 75 ? '✅ PASSED' : '❌ FAILED') : '';
+            let html = `
+                <h3>Individual Student Progress</h3>
+                <div style="background:#f7fafc;padding:15px;border-radius:8px;margin-bottom:15px;">
+                    <p><strong>Student:</strong> ${s.last_name}, ${s.first_name} | <strong>Gender:</strong> ${s.gender}</p>
+                </div>
+                <table><thead><tr><th>Term</th><th>Grade</th><th>Descriptor</th></tr></thead><tbody>
+                <tr><td>Term 1</td><td>${t1 !== null ? t1 : '-'}</td><td>${t1 !== null ? renderDescriptor(t1) : '-'}</td></tr>
+                <tr><td>Term 2</td><td>${t2 !== null ? t2 : '-'}</td><td>${t2 !== null ? renderDescriptor(t2) : '-'}</td></tr>
+                <tr><td>Term 3</td><td>${t3 !== null ? t3 : '-'}</td><td>${t3 !== null ? renderDescriptor(t3) : '-'}</td></tr>
+                <tr style="font-weight:bold;background:#e2e8f0;"><td>Final Grade</td><td>${final !== null ? final : '-'}</td><td>${d ? d.text : '-'}</td></tr>
+                </tbody></table>
+                <p style="margin-top:15px;"><strong>Status:</strong> ${remarks}</p>
+                <div style="margin-top:15px;"><strong>Progress Trend:</strong> ${t1 !== null && t2 !== null && t3 !== null ? (t3 - t1).toFixed(1) : '-'}</div>
+            `;
+            return html;
+        }
+
+        function generateContentDomainReport(cls, students) {
+            // Placeholder for numeracy content domains
+            let html =
+                `<h3>Content Domain Analysis</h3><p style="color:#666;">This report requires numeracy baseline data. Please upload a numeracy baseline file first.</p>
+                <p><strong>Domains to analyze:</strong> Numbers & Algebra, Measurement & Geometry, Data & Probability</p>
+                <p><strong>Action:</strong> Click "Numeracy Baseline" button on the main panel to upload data.</p>`;
+            return html;
+        }
+
+        function generateCognitiveDomainReport(cls, students) {
+            // Placeholder for cognitive domains
+            let html =
+                `<h3>Cognitive Domain Analysis</h3><p style="color:#666;">This report requires numeracy baseline data. Please upload a numeracy baseline file first.</p>
+                <p><strong>Domains to analyze:</strong> Knowing, Interpreting, Applying, Reasoning</p>
+                <p><strong>Action:</strong> Click "Numeracy Baseline" button on the main panel to upload data.</p>`;
+            return html;
+        }
+
+        function exportAnalyticsReport() {
+            const output = document.getElementById('analytics-output');
+            const table = output.querySelector('table');
+            if (!table) { alert('Please generate a report first.'); return; }
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.table_to_sheet(table);
+            XLSX.utils.book_append_sheet(wb, ws, 'Analytics Report');
+            const fn =
+                `Analytics_${new Date().toISOString().split('T')[0]}.xlsx`;
+            XLSX.writeFile(wb, fn);
+            addLogEntry('teacher', 'Export Analytics', `Exported to ${fn}`);
+            showToast('Analytics exported', 'success');
+        }
+
+        // ==================== NUMERACY BASELINE ====================
+        function showNumeracyModal() {
+            document.getElementById('numeracy-modal').style.display = 'block';
+            generateNumeracyReport();
+        }
+
+        function closeNumeracyModal() { document.getElementById('numeracy-modal').style.display = 'none'; }
+
+        function downloadNumeracyTemplate() {
+            const template = [
+                ['No.', 'Last Name', 'First Name', 'Gender', 'Literal', 'Inference', 'Knowledge Construction', 'Total Score',
+                    '% Correct', 'Profile'
+                ],
+                ['1', 'Dela Cruz', 'Juan', 'MALE', '', '', '', '', '', ''],
+                ['2', 'Santos', 'Maria', 'FEMALE', '', '', '', '', '', ''],
+                ['3', 'Reyes', 'Jose', 'MALE', '', '', '', '', '', ''],
+                ['4', 'Garcia', 'Ana', 'FEMALE', '', '', '', '', '', '']
+            ];
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(template);
+            XLSX.utils.book_append_sheet(wb, ws, 'Numeracy Baseline');
+            XLSX.writeFile(wb, `Numeracy_Baseline_Template.xlsx`);
+            showToast('Numeracy template downloaded', 'success');
+        }
+
+        function uploadNumeracyData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.xlsx, .xls, .csv';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const data = new Uint8Array(ev.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
+                    if (rows.length < 2) { alert('No data rows'); return; }
+                    numeracyData = [];
+                    for (let i = 1; i < rows.length; i++) {
+                        const row = rows[i];
+                        if (!row || !row[1] || !row[2]) continue;
+                        numeracyData.push({
+                            no: row[0] || i,
+                            lastName: row[1]?.toString().trim() || '',
+                            firstName: row[2]?.toString().trim() || '',
+                            gender: row[3]?.toString().trim().toUpperCase() || 'MALE',
+                            literal: parseFloat(row[4]) || 0,
+                            inference: parseFloat(row[5]) || 0,
+                            knowledge: parseFloat(row[6]) || 0,
+                            total: parseFloat(row[7]) || 0,
+                            percent: parseFloat(row[8]) || 0,
+                            profile: row[9]?.toString().trim() || ''
+                        });
+                    }
+                    addLogEntry('teacher', 'Upload Numeracy', `Uploaded ${numeracyData.length} records`);
+                    showToast(`Uploaded ${numeracyData.length} numeracy records`, 'success');
+                    generateNumeracyReport();
+                    alert(`Uploaded ${numeracyData.length} numeracy records!`);
+                };
+                reader.readAsArrayBuffer(file);
+            };
+            input.click();
+        }
+
+        function generateNumeracyReport() {
+            const output = document.getElementById('numeracy-output');
+            if (numeracyData.length === 0) {
+                output.innerHTML =
+                    '<p style="padding:20px;color:#666;">No numeracy data uploaded. Use "Upload Data" to import a file.</p>';
+                return;
+            }
+            const male = numeracyData.filter(d => d.gender === 'MALE');
+            const female = numeracyData.filter(d => d.gender === 'FEMALE');
+            const total = numeracyData;
+
+            const profiles = ['Independent', 'Instructional', 'Frustration'];
+            const getProfileCount = (data) => {
+                const counts = { Independent: 0, Instructional: 0, Frustration: 0 };
+                data.forEach(d => {
+                    if (d.percent >= 90) counts.Independent++;
+                    else if (d.percent >= 70) counts.Instructional++;
+                    else counts.Frustration++;
+                });
+                return counts;
+            };
+
+            const allCounts = getProfileCount(total);
+            const maleCounts = getProfileCount(male);
+            const femaleCounts = getProfileCount(female);
+
+            const domains = ['literal', 'inference', 'knowledge'];
+            const domainLabels = ['Literal', 'Inference', 'Knowledge Construction'];
+            const getPassCount = (data, domain) => {
+                return data.filter(d => d[domain] >= (domain === 'literal' ? 2.1 : 4.2)).length;
+            };
+
+            let html = `
+                <h3>Numeracy Baseline Report</h3>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-bottom:15px;">
+                    <div style="background:#f7fafc;padding:10px;text-align:center;border-radius:8px;"><strong>Total</strong><br>${total.length}</div>
+                    <div style="background:#f7fafc;padding:10px;text-align:center;border-radius:8px;"><strong>Male</strong><br>${male.length}</div>
+                    <div style="background:#f7fafc;padding:10px;text-align:center;border-radius:8px;"><strong>Female</strong><br>${female.length}</div>
+                </div>
+                <h4>Reading Profile Distribution</h4>
+                <table><thead><tr><th>Profile</th><th>All</th><th>Male</th><th>Female</th></tr></thead><tbody>
+                ${profiles.map(p => `
+                    <tr><td>${p}</td>
+                    <td>${allCounts[p]} (${total.length > 0 ? ((allCounts[p]/total.length)*100).toFixed(1) : 0}%)</td>
+                    <td>${maleCounts[p]} (${male.length > 0 ? ((maleCounts[p]/male.length)*100).toFixed(1) : 0}%)</td>
+                    <td>${femaleCounts[p]} (${female.length > 0 ? ((femaleCounts[p]/female.length)*100).toFixed(1) : 0}%)</td></tr>
+                `).join('')}
+                </tbody></table>
+                <h4 style="margin-top:15px;">Domain Mastery (≥70% Passing)</h4>
+                <table><thead><tr><th>Domain</th><th>All</th><th>Male</th><th>Female</th></tr></thead><tbody>
+                ${domainLabels.map((label, idx) => {
+                    const domain = domains[idx];
+                    return `<tr><td>${label}</td>
+                        <td>${getPassCount(total, domain)} (${total.length > 0 ? ((getPassCount(total, domain)/total.length)*100).toFixed(1) : 0}%)</td>
+                        <td>${getPassCount(male, domain)} (${male.length > 0 ? ((getPassCount(male, domain)/male.length)*100).toFixed(1) : 0}%)</td>
+                        <td>${getPassCount(female, domain)} (${female.length > 0 ? ((getPassCount(female, domain)/female.length)*100).toFixed(1) : 0}%)</td></tr>`;
+                }).join('')}
+                </tbody></table>
+                <div style="margin-top:15px;font-size:11px;color:#666;">
+                    <p><strong>Note:</strong> Mastery threshold: Literal ≥ 2.1/3, Inference ≥ 4.2/6, Knowledge Construction ≥ 4.2/6</p>
+                </div>
+            `;
+            output.innerHTML = html;
+            addLogEntry('teacher', 'Numeracy Report', 'Generated numeracy baseline report');
+        }
+
+        function exportNumeracyReport() {
+            const output = document.getElementById('numeracy-output');
+            const table = output.querySelector('table');
+            if (!table) { alert('Generate report first.'); return; }
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.table_to_sheet(table);
+            XLSX.utils.book_append_sheet(wb, ws, 'Numeracy Report');
+            XLSX.writeFile(wb, `Numeracy_Report_${new Date().toISOString().split('T')[0]}.xlsx`);
+            showToast('Numeracy report exported', 'success');
+        }
+
+        // ==================== LITERACY BASELINE ====================
+        function showLiteracyModal() {
+            document.getElementById('literacy-modal').style.display = 'block';
+            generateLiteracyReport();
+        }
+
+        function closeLiteracyModal() { document.getElementById('literacy-modal').style.display = 'none'; }
+
+        function downloadLiteracyTemplate() {
+            const template = [
+                ['No.', 'Last Name', 'First Name', 'Gender', 'Literal', 'Inference', 'Knowledge Construction', 'Total Score',
+                    '% Correct', 'Profile'
+                ],
+                ['1', 'Dela Cruz', 'Juan', 'MALE', '', '', '', '', '', ''],
+                ['2', 'Santos', 'Maria', 'FEMALE', '', '', '', '', '', ''],
+                ['3', 'Reyes', 'Jose', 'MALE', '', '', '', '', '', ''],
+                ['4', 'Garcia', 'Ana', 'FEMALE', '', '', '', '', '', '']
+            ];
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(template);
+            XLSX.utils.book_append_sheet(wb, ws, 'Literacy Baseline');
+            XLSX.writeFile(wb, `Literacy_Baseline_Template.xlsx`);
+            showToast('Literacy template downloaded', 'success');
+        }
+
+        function uploadLiteracyData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.xlsx, .xls, .csv';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const data = new Uint8Array(ev.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
+                    if (rows.length < 2) { alert('No data rows'); return; }
+                    literacyData = [];
+                    for (let i = 1; i < rows.length; i++) {
+                        const row = rows[i];
+                        if (!row || !row[1] || !row[2]) continue;
+                        literacyData.push({
+                            no: row[0] || i,
+                            lastName: row[1]?.toString().trim() || '',
+                            firstName: row[2]?.toString().trim() || '',
+                            gender: row[3]?.toString().trim().toUpperCase() || 'MALE',
+                            literal: parseFloat(row[4]) || 0,
+                            inference: parseFloat(row[5]) || 0,
+                            knowledge: parseFloat(row[6]) || 0,
+                            total: parseFloat(row[7]) || 0,
+                            percent: parseFloat(row[8]) || 0,
+                            profile: row[9]?.toString().trim() || ''
+                        });
+                    }
+                    addLogEntry('teacher', 'Upload Literacy', `Uploaded ${literacyData.length} records`);
+                    showToast(`Uploaded ${literacyData.length} literacy records`, 'success');
+                    generateLiteracyReport();
+                    alert(`Uploaded ${literacyData.length} literacy records!`);
+                };
+                reader.readAsArrayBuffer(file);
+            };
+            input.click();
+        }
+
+        function generateLiteracyReport() {
+            const output = document.getElementById('literacy-output');
+            if (literacyData.length === 0) {
+                output.innerHTML =
+                    '<p style="padding:20px;color:#666;">No literacy data uploaded. Use "Upload Data" to import a file.</p>';
+                return;
+            }
+            const male = literacyData.filter(d => d.gender === 'MALE');
+            const female = literacyData.filter(d => d.gender === 'FEMALE');
+            const total = literacyData;
+
+            const profiles = ['Independent', 'Instructional', 'Frustration'];
+            const getProfileCount = (data) => {
+                const counts = { Independent: 0, Instructional: 0, Frustration: 0 };
+                data.forEach(d => {
+                    if (d.percent >= 90) counts.Independent++;
+                    else if (d.percent >= 70) counts.Instructional++;
+                    else counts.Frustration++;
+                });
+                return counts;
+            };
+
+            const allCounts = getProfileCount(total);
+            const maleCounts = getProfileCount(male);
+            const femaleCounts = getProfileCount(female);
+
+            const domains = ['literal', 'inference', 'knowledge'];
+            const domainLabels = ['Literal', 'Inference', 'Knowledge Construction'];
+            const getPassCount = (data, domain) => {
+                return data.filter(d => d[domain] >= (domain === 'literal' ? 2.1 : 4.2)).length;
+            };
+
+            let html = `
+                <h3>Literacy Baseline Report</h3>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-bottom:15px;">
+                    <div style="background:#f7fafc;padding:10px;text-align:center;border-radius:8px;"><strong>Total</strong><br>${total.length}</div>
+                    <div style="background:#f7fafc;padding:10px;text-align:center;border-radius:8px;"><strong>Male</strong><br>${male.length}</div>
+                    <div style="background:#f7fafc;padding:10px;text-align:center;border-radius:8px;"><strong>Female</strong><br>${female.length}</div>
+                </div>
+                <h4>Reading Profile Distribution</h4>
+                <table><thead><tr><th>Profile</th><th>All</th><th>Male</th><th>Female</th></tr></thead><tbody>
+                ${profiles.map(p => `
+                    <tr><td>${p}</td>
+                    <td>${allCounts[p]} (${total.length > 0 ? ((allCounts[p]/total.length)*100).toFixed(1) : 0}%)</td>
+                    <td>${maleCounts[p]} (${male.length > 0 ? ((maleCounts[p]/male.length)*100).toFixed(1) : 0}%)</td>
+                    <td>${femaleCounts[p]} (${female.length > 0 ? ((femaleCounts[p]/female.length)*100).toFixed(1) : 0}%)</td></tr>
+                `).join('')}
+                </tbody></table>
+                <h4 style="margin-top:15px;">Domain Mastery (≥70% Passing)</h4>
+                <table><thead><tr><th>Domain</th><th>All</th><th>Male</th><th>Female</th></tr></thead><tbody>
+                ${domainLabels.map((label, idx) => {
+                    const domain = domains[idx];
+                    return `<tr><td>${label}</td>
+                        <td>${getPassCount(total, domain)} (${total.length > 0 ? ((getPassCount(total, domain)/total.length)*100).toFixed(1) : 0}%)</td>
+                        <td>${getPassCount(male, domain)} (${male.length > 0 ? ((getPassCount(male, domain)/male.length)*100).toFixed(1) : 0}%)</td>
+                        <td>${getPassCount(female, domain)} (${female.length > 0 ? ((getPassCount(female, domain)/female.length)*100).toFixed(1) : 0}%)</td></tr>`;
+                }).join('')}
+                </tbody></table>
+                <div style="margin-top:15px;font-size:11px;color:#666;">
+                    <p><strong>Note:</strong> Mastery threshold: Literal ≥ 2.1/3, Inference ≥ 4.2/6, Knowledge Construction ≥ 4.2/6</p>
+                </div>
+            `;
+            output.innerHTML = html;
+            addLogEntry('teacher', 'Literacy Report', 'Generated literacy baseline report');
+        }
+
+        function exportLiteracyReport() {
+            const output = document.getElementById('literacy-output');
+            const table = output.querySelector('table');
+            if (!table) { alert('Generate report first.'); return; }
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.table_to_sheet(table);
+            XLSX.utils.book_append_sheet(wb, ws, 'Literacy Report');
+            XLSX.writeFile(wb, `Literacy_Report_${new Date().toISOString().split('T')[0]}.xlsx`);
+            showToast('Literacy report exported', 'success');
+        }
+
+        // ==================== ADVISER MODE ====================
+        function uploadAnalyticsFiles() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.multiple = true;
+            input.accept = '.csv';
+            input.onchange = (e) => {
+                const files = Array.from(e.target.files);
+                if (files.length === 0) return;
+                const newFiles = [];
+                files.forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        const text = ev.target.result;
+                        const lines = text.split('\n');
+                        const parsed = parseSubjectFromFileName(file.name);
+                        const subjectName = parsed.name || file.name.replace('.csv', '');
+                        const data = {
+                            fileName: file.name,
+                            subject: subjectName,
+                            number: parsed.number,
+                            grades: []
+                        };
+                        for (let i = 1; i < lines.length; i++) {
+                            if (!lines[i].trim()) continue;
+                            const cols = lines[i].split(',');
+                            if (cols.length >= 7) {
+                                data.grades.push({
+                                    studentName: cols[2]?.replace(/"/g, '').trim() || '',
+                                    gender: cols[1]?.replace(/"/g, '').trim() || '',
+                                    term1: parseFloat(cols[3]) || null,
+                                    term2: parseFloat(cols[4]) || null,
+                                    term3: parseFloat(cols[5]) || null,
+                                    final: parseFloat(cols[6]) || null,
+                                    remark: cols[7]?.replace(/"/g, '').trim() || ''
+                                });
+                            }
+                        }
+                        newFiles.push(data);
+                        if (newFiles.length === files.length) {
+                            newFiles.sort((a, b) => {
+                                const numA = a.number !== null ? a.number : 999;
+                                const numB = b.number !== null ? b.number : 999;
+                                return numA - numB;
+                            });
+                            const existing = new Set(uploadedAnalytics.map(d => d.subject));
+                            newFiles.forEach(f => {
+                                const idx = uploadedAnalytics.findIndex(d => d.subject === f.subject);
+                                if (idx >= 0) uploadedAnalytics[idx] = f;
+                                else uploadedAnalytics.push(f);
+                            });
+                            uploadedAnalytics.sort((a, b) => {
+                                const numA = a.number !== null ? a.number : 999;
+                                const numB = b.number !== null ? b.number : 999;
+                                return numA - numB;
+                            });
+                            renderUploadedFilesList();
+                            addLogEntry('adviser', 'Upload Files', `Uploaded ${uploadedAnalytics.length} files`);
+                            showToast(`Loaded ${uploadedAnalytics.length} subject files`, 'success');
+                            alert(`Loaded ${uploadedAnalytics.length} subject files`);
+                            generateMasterSheet();
+                        }
+                    };
+                    reader.readAsText(file);
+                });
+            };
+            input.click();
+        }
+
+        function parseSubjectFromFileName(fileName) {
+            const match = fileName.match(/^(\d+)_(.+?)\.csv$/);
+            if (match) {
+                return { number: parseInt(match[1]), name: match[2] };
+            }
+            return { number: null, name: fileName.replace('.csv', '').replace(/_.*$/, '') };
+        }
+
+        function renderUploadedFilesList() {
+            const list = document.getElementById('uploaded-files-list');
+            if (!uploadedAnalytics || uploadedAnalytics.length === 0) {
+                list.innerHTML = '<strong>No files uploaded yet.</strong>';
+                return;
+            }
+            let html = '<strong>Uploaded Files:</strong><br>';
+            uploadedAnalytics.forEach((data, index) => {
+                html += `<div class="file-item">
+                    <span>📄 ${data.subject || data.fileName} (${data.grades?.length || 0} students)</span>
+                    <button class="remove-btn" onclick="removeUploadedFile(${index})">✕</button>
+                </div>`;
+            });
+            list.innerHTML = html;
+        }
+
+        function removeUploadedFile(index) {
+            const subject = uploadedAnalytics[index]?.subject || 'unknown';
+            if (confirm(`Remove "${subject}"?`)) {
+                uploadedAnalytics.splice(index, 1);
+                renderUploadedFilesList();
+                if (uploadedAnalytics.length > 0) generateMasterSheet();
+                else { document.getElementById('master-header').innerHTML = '';
+                    document.getElementById('master-tbody').innerHTML = ''; }
+                addLogEntry('adviser', 'Remove File', `Removed ${subject}`);
+                showToast(`Removed ${subject}`, 'warning');
+            }
+        }
+
+        function generateMasterSheet() {
+            if (uploadedAnalytics.length === 0) { alert('Please upload analytics files first'); return; }
+            const studentMap = new Map();
+            uploadedAnalytics.forEach(analytics => {
+                analytics.grades.forEach(g => {
+                    const nameParts = g.studentName ? g.studentName.split(',').map(s => s.trim()) : ['', ''];
+                    const lastName = nameParts[0] || 'Unknown';
+                    const firstName = nameParts[1] || '';
+                    const key = `${lastName}|${firstName}`;
+                    if (!studentMap.has(key)) {
+                        studentMap.set(key, {
+                            lastName: lastName,
+                            firstName: firstName,
+                            gender: g.gender || 'MALE',
+                            subjects: {},
+                            term1Total: 0,
+                            term2Total: 0,
+                            term3Total: 0,
+                            termCount: 0,
+                            finalTotal: 0,
+                            finalCount: 0
+                        });
+                    }
+                    const student = studentMap.get(key);
+                    student.subjects[analytics.subject] = {
+                        term1: g.term1,
+                        term2: g.term2,
+                        term3: g.term3,
+                        final: g.final,
+                        remark: g.remark
+                    };
+                    if (g.term1) { student.term1Total += g.term1;
+                        student.termCount++; }
+                    if (g.term2) { student.term2Total += g.term2; }
+                    if (g.term3) { student.term3Total += g.term3; }
+                    if (g.final) { student.finalTotal += g.final;
+                        student.finalCount++; }
+                });
+            });
+
+            const subjects = [];
+            const subjectSet = new Set();
+            uploadedAnalytics.forEach(a => {
+                if (!subjectSet.has(a.subject)) {
+                    subjectSet.add(a.subject);
+                    subjects.push(a.subject);
+                }
+            });
+            subjects.sort((a, b) => {
+                const numA = parseInt(a.match(/^(\d+)_/)?.[1] || 999);
+                const numB = parseInt(b.match(/^(\d+)_/)?.[1] || 999);
+                return numA - numB;
+            });
+
+            const thead = document.getElementById('master-header');
+            const tbody = document.getElementById('master-tbody');
+
+            let headerHtml =
+                '<th>No.</th><th>Last Name</th><th>First Name</th><th>Gender</th>';
+            subjects.forEach(s => {
+                headerHtml += `<th colspan="4" style="text-align:center;background:#cbd5e0;">${s}</th>`;
+            });
+            headerHtml +=
+                '<th colspan="3" style="text-align:center;background:#cbd5e0;">Overall</th><th></th>';
+            thead.innerHTML = `<tr>${headerHtml}</tr>`;
+
+            let subRowHtml = '<th></th><th></th><th></th><th></th>';
+            subjects.forEach(() => {
+                subRowHtml += '<th>T1</th><th>T2</th><th>T3</th><th>Final</th>';
+            });
+            subRowHtml +=
+                '<th>T1 Avg</th><th>T2 Avg</th><th>T3 Avg</th><th>Overall Avg</th><th>Overall Remark</th>';
+            const subRow = document.createElement('tr');
+            subRow.innerHTML = subRowHtml;
+            thead.appendChild(subRow);
+
+            tbody.innerHTML = '';
+            let no = 1;
+            const sortedStudents = [...studentMap.values()].sort((a, b) => {
+                if (a.gender !== b.gender) return a.gender === 'MALE' ? -1 : 1;
+                return a.lastName.localeCompare(b.lastName);
+            });
+
+            for (const data of sortedStudents) {
+                const row = tbody.insertRow();
+                row.insertCell(0).textContent = no++;
+                row.insertCell(1).textContent = data.lastName;
+                row.insertCell(2).textContent = data.firstName;
+                row.insertCell(3).textContent = data.gender || 'MALE';
+
+                subjects.forEach(subj => {
+                    const g = data.subjects[subj] || {};
+                    row.insertCell(4).textContent = g.term1 !== undefined && g.term1 !== null ? g.term1 : '-';
+                    row.insertCell(5).textContent = g.term2 !== undefined && g.term2 !== null ? g.term2 : '-';
+                    row.insertCell(6).textContent = g.term3 !== undefined && g.term3 !== null ? g.term3 : '-';
+                    row.insertCell(7).textContent = g.final !== undefined && g.final !== null ? g.final : '-';
+                });
+
+                const term1Avg = data.termCount ? Math.round(data.term1Total / data.termCount) : '-';
+                const term2Avg = data.termCount ? Math.round(data.term2Total / data.termCount) : '-';
+                const term3Avg = data.termCount ? Math.round(data.term3Total / data.termCount) : '-';
+                const overallAvg = data.finalCount ? Math.round(data.finalTotal / data.finalCount) : '-';
+                const overallRemark = overallAvg !== '-' ? (overallAvg >= 75 ? 'PASSED' : 'FAILED') : '';
+
+                const colOffset = 4 + subjects.length * 4;
+                row.insertCell(colOffset).textContent = term1Avg;
+                row.insertCell(colOffset + 1).textContent = term2Avg;
+                row.insertCell(colOffset + 2).textContent = term3Avg;
+                row.insertCell(colOffset + 3).textContent = overallAvg;
+                row.insertCell(colOffset + 4).textContent = overallRemark;
+            }
+
+            addLogEntry('adviser', 'Generate Master Sheet', `Generated for ${subjects.length} subjects`);
+            showToast(`Master sheet generated for ${subjects.length} subjects`, 'success');
+        }
+
+        function exportMasterSheet() {
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.table_to_sheet(document.getElementById('master-sheet-table'));
+            XLSX.utils.book_append_sheet(wb, ws, 'Master Sheet');
+            const section = document.getElementById('master_section').value || 'Master';
+            const adviser = document.getElementById('adviser_name').value || 'adviser';
+            const fn = getMasterFileName(section, adviser, 'MasterSheet', 'xlsx');
+            XLSX.writeFile(wb, fn);
+            addLogEntry('adviser', 'Export Master Sheet', `Exported to ${fn}`);
+            showToast('Master Sheet exported', 'success');
+        }
+
+        function printMasterSheet() {
+            const section = document.getElementById('master_section').value || 'Section';
+            const adviser = document.getElementById('adviser_name').value || 'Adviser';
+            const sy = document.getElementById('master_sy').value || 'SY 2026-2027';
+            const w = window.open('', '_blank');
+            w.document.write(`
+                <html><head><title>Master Sheet</title>
+                <style>body{font-family:Arial;margin:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid black;padding:6px;font-size:10px}th{background:#f0f0f0}</style>
+                </head><body>
+                <div style="text-align:center;"><div>Republic of the Philippines</div><div><strong>Department of Education</strong></div><div>Region IX, Zamboanga Peninsula</div><div>Division of Zamboanga del Sur</div><div>Molave East District</div><div style="font-weight:bold;">MOLAVE VOCATIONAL TECHNICAL SCHOOL</div><div>${sy}</div><hr></div>
+                <h3 style="text-align:center">MASTER SHEET - ${section}</h3>
+                <p><strong>Adviser:</strong> ${adviser}</p>
+                ${document.getElementById('master-sheet-table').outerHTML}
+                <div style="margin-top:30px;"><table style="width:100%;border:none;"><tr><td style="text-align:center;border:none;">_________________________<br>Subject Teacher<br>Submitted by:</td><td style="text-align:center;border:none;">_________________________<br>Deapartment Head<br>SHS Department<br>Reviewed by:</td><td style="text-align:center;border:none;">_________________________<br>LUTHER D. CASTELO, EdD<br>SHS DepartmentV<br>Approved by:</td></tr></table></div>
+                <div style="text-align:center;margin-top:20px;">ClassRecordCIES v1.3 | DO 015, s. 2026 Compliant</div>
+                </body></html>
+            `);
+            w.document.close();
+            w.print();
+        }
+
+        function enterAdviserMode() {
+            document.getElementById('adviser-modal').style.display = 'block';
+            if (currentClassId && teacherClasses[currentClassId]) {
+                document.getElementById('master_section').value = teacherClasses[currentClassId].classInfo.section || '';
+            }
+            renderUploadedFilesList();
+            if (uploadedAnalytics.length > 0) generateMasterSheet();
+        }
+
+        function closeAdviserModal() { document.getElementById('adviser-modal').style.display = 'none'; }
+
+        // ==================== ADD CLASS ====================
+        function showAddClassModal() {
+            document.getElementById('add-class-modal').style.display = 'block';
+            document.getElementById('new_section').value = '';
+            document.getElementById('new_subject').value = '';
+            document.getElementById('new_classification').value = 'Core';
+            document.getElementById('new_teacher').value = '';
+        }
+
+        function closeAddClassModal() { document.getElementById('add-class-modal').style.display = 'none'; }
+
+        function addNewClass() {
+            const section = document.getElementById('new_section').value;
+            const subject = document.getElementById('new_subject').value;
+            const classification = document.getElementById('new_classification').value;
+            const teacher = document.getElementById('new_teacher').value;
+            if (!section || !subject) { alert('Please enter section and subject'); return; }
+            const id = 'class_' + Date.now();
+            teacherClasses[id] = {
+                id,
+                classInfo: {
+                    section,
+                    subject,
+                    classification,
+                    track: "Academic",
+                    term: "1st Term",
+                    ww_weight: 20,
+                    pt_weight: 50,
+                    ta_weight: 30,
+                    ww_hps: 100,
+                    pt_hps: 100,
+                    ta_hps: 100,
+                    teacher
+                },
+                students: [],
+                grades: {}
+            };
+            saveAllData();
+            renderClassButtons();
+            currentClassId = id;
+            loadCurrentClass();
+            closeAddClassModal();
+            addLogEntry('teacher', 'Create Class', `Created ${section} - ${subject}`);
+            showToast(`Class ${section} - ${subject} created`, 'success');
+        }
+
+        // ==================== TAB SWITCHING ====================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            if (event?.target) event.target.classList.add('active');
+            if (tabId === 'class-record') refreshClassRecord();
+            if (tabId === 'grade-sheet') refreshGradeSheet();
+            if (tabId === 'analytics') {
+                updateAnalyticsVariable();
+                generateAnalyticsReport();
+            }
+            addLogEntry('teacher', 'View Tab', `Switched to ${tabId}`);
+        }
+
+        // ==================== LOGIN / LOGOUT ====================
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            if (username === 'teacher' && password === '14344') {
+                currentUser = username;
+                document.getElementById('login-container').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+                document.getElementById('teacher-name').textContent = username;
+                checkAndSetupFolder();
+                loadAllData();
+                initLogging();
+                addLogEntry('teacher', 'Login', 'User logged into ClassRecordCIES v1.3');
+                // Restore admin panel state
+                const savedState = localStorage.getItem('adminPanelOpen');
+                if (savedState === 'false') {
+                    adminPanelOpen = false;
+                    document.getElementById('admin-panel').classList.add('collapsed');
+                    document.getElementById('admin-arrow').textContent = '▶';
+                }
+                showToast('Welcome back, Teacher!', 'success');
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+            }
+        }
+
+        function logout() {
+            addLogEntry('teacher', 'Logout', 'User logged out');
+            exportActivityLog();
+            currentUser = null;
+            document.getElementById('login-container').style.display = 'flex';
+            document.getElementById('main-app').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('login-error').style.display = 'none';
+            saveAllData();
+            showToast('Logged out', 'info');
+        }
+
+        // ==================== INIT ====================
+        window.onload = function() {
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            initLogging();
+            // Pre-populate sample subjects in analytics dropdown
+            setTimeout(() => {
+                const subjectSelect = document.getElementById('analytics-subject');
+                subjectSelect.innerHTML = '<option value="all">All Subjects</option>';
+                // Add current class subject if exists
+                if (currentClassId && teacherClasses[currentClassId]) {
+                    const cls = teacherClasses[currentClassId];
+                    const opt = document.createElement('option');
+                    opt.value = cls.classInfo.subject || 'all';
+                    opt.textContent = cls.classInfo.subject || 'All Subjects';
+                    subjectSelect.appendChild(opt);
+                }
+            }, 500);
+        };
+    </script>
+</body>
+</html>
